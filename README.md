@@ -20,9 +20,6 @@ install.packages("devtools")
 
 library(devtools)
 
-#	optpart is needed by vegsoup, but is no longer available from CRAN
-install_github("cran/optpart")
-
 #	install dependency vegsoup from github
 install_github("kardinal-eros/vegsoup/pkg")
 
