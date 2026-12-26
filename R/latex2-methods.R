@@ -20,12 +20,18 @@ cs.tex <- function (x) {
 	r[ r == 0 ] <- "."
 	return(r)
 }
+#	constancy as percentage or class, the latter upright as dcolumns are in math mode
+.cs.tex <- function (x, constancy = c("percent", "class")) {
+	constancy <- match.arg(constancy)
+	if (constancy == "percent") return(cs(x))
+	r <- cs.class(x)
+	r[] <- paste0("\\mathrm{", r, "}")
+	return(r)
+}
 #	latex utility function to prepare constancy values for dcolumns
-cs.tex.d <- function (x, align = "+") {
-	r0 <- tb.0(x)
-	r0[] <- align
-	r <- cs(x)	
-	r[ r == 0 ] <- "."
+cs.tex.d <- function (x, align = "+", constancy = "percent") {
+	r <- .cs.tex(x, constancy)
+	r[ cs(x) == 0 ] <- "."
 	r[] <- paste0(r, align)
 	r 
 }
@@ -54,9 +60,9 @@ ft.fm.tex <- function (x, math = FALSE) {
 	return(r)
 }
 #	latex utility function to highlight species by cluster groups
-nc.c.tex <- function (x, command = "\\cc") {
+nc.c.tex <- function (x, command = "\\cc", constancy = "percent") {
 	r <- tb.0(x)
-	ri <- cs.tex.d(x)
+	ri <- cs.tex.d(x, constancy = constancy)
 	r[] <- paste0(ri, ft.fm.tex(x))
 	ij <- ft.c(x)
 	for (i in 1:length(ij)) {
@@ -77,8 +83,8 @@ ct.tex <- function (x) {
 	return(r)
 }
 #	latex utility function to warp contingency values in math subscript prepared for dcolumns
-ct.tex.d <- function (x, align = "+") {
-	r <- paste0(c(cs(x)), align, "_{", c(ct(x)), "}")
+ct.tex.d <- function (x, align = "+", constancy = "percent") {
+	r <- paste0(c(.cs.tex(x, constancy)), align, "_{", c(ct(x)), "}")
 	return(r)
 }
 

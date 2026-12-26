@@ -3,6 +3,7 @@
 \alias{longtable.synoptic}
 \alias{longtable.monoptic}
 \alias{glyphs}
+\alias{minwidth}
 \alias{escape.tex}
 \alias{caption}
 \alias{footer}
@@ -18,15 +19,18 @@ Function to construct LaTex commands.
 LaTex utility functions to create longtable structure.
 }
 \usage{
-longtable(x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10,
+longtable(x, y, stat.min = NULL, taxa.width = 70, layer.width = NULL, col.width = NULL,
           columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE,
-          what = "layer", abundance = 0, columns = 2)
-list2tex(x, seperate, what)
+          what = "layer", abundance = 0, columns = 2, lang = "en",
+          clusters = NULL, constancy = "percent", label = "THELABEL")
+list2tex(x, seperate, what, constancy = "percent")
 begin.longtable(width = 0, columntype = "p", unit = "mm")
 multicolumn(text = "NULL", format = "c", number = 1, newline = FALSE, textbf = FALSE)
 caption(stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL,
-        p.method = "none")
-footer(x, columns = 2, abundance)
+        p.method = "none",
+        stat.method = NULL, p.max = NULL, pr.min = 1, lang = "en")
+footer(x, columns = 2, abundance, lang = "en", clusters = NULL)
+minwidth(text, width = NULL, unit = "mm")
 glyphs(x)
 escape.tex(x)
 }
@@ -47,14 +51,37 @@ escape.tex(x)
   \item{p.method}{
 \code{character}. Method used to adjust p-values, see \code{\link{p.method}}.
 }
+  \item{stat.method}{
+\code{character}. Name of the fidelity measure, not mentioned if \code{NULL}.
+}
+  \item{p.max}{
+\code{numeric}. Threshold value of Fisher test, not mentioned if \code{NULL}.
+}
+  \item{pr.min}{
+\code{numeric}. Minimum number of occurrences for private species.
+}
+  \item{lang}{
+\code{character}. Language of captions and column names, either \code{"en"} or
+\code{"de"}.
+}
+  \item{clusters}{
+\code{character}. Names of the clusters, one for each cluster. The default
+\code{NULL} uses cluster numbers. Long names widen the columns of synoptic tables.
+}
+  \item{constancy}{
+\code{character}. Give constancy as \code{"percent"} or \code{"class"}, see
+\code{\link{cs.class}}.
+}
+  \item{label}{
+\code{character}. LaTeX label of the table. }
   \item{taxa.width}{
-\code{numeric}. With of the column containing scientific species names.
+\code{numeric}. Width of the column containing scientific species names.
 }
   \item{layer.width}{
-\code{numeric}. With of the column containing the layer assignment.
+\code{numeric}. Minimum width of the column containing the layer assignment, natural width if \code{NULL}.
 }
   \item{col.width}{
-\code{numeric}. Width remaining columns.
+\code{numeric}. Minimum width of remaining columns, natural width if \code{NULL}.
 }
   \item{columntype}{
 \code{character}. LaTex column type to apply.
@@ -91,7 +118,7 @@ and put to the table footer.
 \code{character}. A character string.
 }
   \item{format}{
-\code{character}. A LaTex column format. See \code{link{template2}} and the custom column type defined in the preamble.
+\code{character}. A LaTex column format. See \code{\link{template2}} and the custom column type defined in the preamble.
 }
   \item{number}{
 \code{numeric}. Number of columns in table footer.
@@ -107,6 +134,8 @@ and put to the table footer.
 These are all helper function applied by \code{latex2}.
 
 \code{escape.tex} escapes the characters \verb{&}, \verb{\%}, \verb{_} and \verb{#} in a character vector, unless they are already preceded by a backslash.
+
+\code{minwidth} sets a minimum width in a table cell, text wider than that is not affected.
 }
 \value{
 \code{character}.
@@ -118,7 +147,14 @@ Roland Kaiser
 \code{\link{latex2}}
 }
 \examples{
-# Nothing here yet.
+library(vegsoup)
+x <- synoptic(fidelity(VegsoupPartition(coenoflex(), k = 3)))
+
+# LaTeX code without preamble, e.g. to be included in another document
+head(longtable(x), 10)
+
+multicolumn("Taxon", textbf = TRUE)
+escape.tex("A & B")
 }
 \keyword{ file }
 \keyword{ utilities }

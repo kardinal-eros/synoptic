@@ -93,3 +93,51 @@ dir.create(p)
 latex2triplet(obj, path = p, p.adjust = "BH")
 stopifnot(length(dir(p)) == 3)
 for (i in dir(p, full.names = TRUE)) stopifnot(any(grepl("(BH)", readLines(i), fixed = TRUE)))
+
+###	captions, language, cluster names and constancy classes
+tex <- function (x, ...) {
+	f <- tempfile()
+	latex2(x, file = f, ...)
+	readLines(f)
+}
+cap <- function (r) grep("\\caption{", r, fixed = TRUE, value = TRUE)
+has <- function (r, x) any(grepl(x, r, fixed = TRUE))
+
+stopifnot(stat.method(x0) == "r.g", stat.method(m0) == "r.g")
+r <- cap(tex(x0))
+stopifnot(has(r, "Fidelity measure: r.g."), has(r, "Fisher test: 0.05."))
+
+r <- tex(x0, lang = "de", clusters = c("A & B", "C", "D"), abundance = 3)
+stopifnot(has(r, "[ngerman]"), has(cap(r), "Synoptische Tabelle mit 3 Gruppen"))
+stopifnot(has(r, "\\textbf{A \\& B}"), has(r, "A \\& B:1"))
+stopifnot(inherits(try(tex(x0, clusters = "A"), silent = TRUE), "try-error"))
+
+p <- ct(x0) / rep(nc.n(x0), each = length(x0))
+i <- cs.class(x0)
+stopifnot(identical(i == "", p == 0), all(p[ i == "I" ] <= 0.2), all(p[ i == "V" ] > 0.8))
+stopifnot(all(p[ i == "III" ] > 0.4 & p[ i == "III" ] <= 0.6))
+stopifnot(has(tex(x0, constancy = "class"), "\\mathrm{V}"))
+stopifnot(has(tex(m0, constancy = "class", abundance = 1), "\\mathrm{V}"))
+
+#	unique labels, cluster names in captions
+r <- tex(m0, abundance = 1, clusters = c("A", "B", "C"), lang = "de")
+stopifnot(identical(grep("\\label", r, fixed = TRUE, value = TRUE), paste0("\\label{THELABEL-", 1:3, "}")))
+stopifnot(has(cap(r)[ 2 ], "Gruppe \\textbf{B}"))
+
+#	width and unit are applied
+r <- tex(x0, taxa.width = 5, col.width = 1.5, unit = "cm")
+stopifnot(has(r, "p{5cm}"), has(r, "\\ifdim\\width<1.5cm 1.5cm"))
+stopifnot(!has(tex(x0), "\\makebox"))
+
+###	private species
+m2 <- monoptic(obj, pr.min = 2)
+stopifnot(pr.min(m0) == 1, pr.min(m2) == 2)
+for (i in 1:3) stopifnot(identical(pr(m2[[ i ]]), pr(m0[[ i ]]) & c(ct(m0[[ i ]])) >= 2))
+stopifnot(has(cap(tex(m2, abundance = 1)), "with at least 2 occurrences"))
+
+###	same defaults
+stopifnot(formals(latex2triplet)$stat.min == formals(synoptic)$stat.min)
+p <- tempfile()
+dir.create(p)
+latex2triplet(obj, path = p, lang = "de", pr.min = 2)
+for (i in dir(p, full.names = TRUE)) stopifnot(has(readLines(i), "[ngerman]"))

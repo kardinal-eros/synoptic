@@ -1,9 +1,11 @@
-latex2 <- function (obj, file =  "foo.tex", faithful = TRUE, abundance = 0, taxa.width = 70, layer.width = 2, col.width = 2, unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt") {
+latex2 <- function (obj, file =  "foo.tex", faithful = TRUE, abundance = 0, taxa.width = 70, layer.width = NULL, col.width = NULL, unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt", lang = c("en", "de"), clusters = NULL, constancy = c("percent", "class"), label = "THELABEL") {
 	UseMethod("latex2")
 }
 
-latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance = 0, taxa.width = 70, layer.width = 2, col.width = 2, unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt") {
+latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance = 0, taxa.width = 70, layer.width = NULL, col.width = NULL, unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt", lang = c("en", "de"), clusters = NULL, constancy = c("percent", "class"), label = "THELABEL") {
 	stopifnot(inherits(obj, "synoptic"))
+	lang <- match.arg(lang)
+	constancy <- match.arg(constancy)
 	#	not in a combination because ft.c is NA if not within p.max
 	#	is.na(ft.c(rr0)) # use for tex commands
 
@@ -35,10 +37,11 @@ latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 	
 	class(r) <- "synoptic" # we loose class somewhere
 	
-	tex <- template2(paper = paper, fontsize = fontsize)
+	tex <- template2(paper = paper, fontsize = fontsize, lang = lang)
 	
 	tex[[2]] <- longtable(r, r0, stat.min = stat.min(obj), nc = nc(obj), nc.n = nc.n(obj),
-		col.width = col.width, what = "cluster", abundance = abundance, taxa.width = taxa.width, layer.width = layer.width)
+		col.width = col.width, what = "cluster", abundance = abundance, taxa.width = taxa.width, layer.width = layer.width,
+		unit = unit, lang = lang, clusters = clusters, constancy = constancy, label = label)
 		
 	tex <- unlist(tex)
 	con <- file(file)
@@ -46,7 +49,7 @@ latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 	close(con)
 }
 
-latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance = 0, taxa.width = 70, layer.width = 2, col.width = 2, unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt") {
+latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance = 0, taxa.width = 70, layer.width = NULL, col.width = NULL, unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt", lang = c("en", "de"), clusters = NULL, constancy = c("percent", "class"), label = "THELABEL") {
 	if (!inherits(obj, "list") & !inherits(obj, "monoptic")) {
 		stop("please supply a list of monoptic objects")
 	}
@@ -56,7 +59,10 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 		estimate.abundance <- FALSE
 	}
 	
+	lang <- match.arg(lang)
+	constancy <- match.arg(constancy)
 	k <- length(obj)
+	clusters <- .clusters(clusters, k)
 	
 	r <- vector("list", length = k)
 	for (i in 1:k) {
@@ -87,13 +93,16 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 
 		r[[ i ]] <- c(
 			paste("% cluster", i),
-				longtable(x = ri, y = ri0, stat.min = stat.min(obj), k = i, abundance = ai, taxa.width = taxa.width, layer.width = layer.width),
+				longtable(x = ri, y = ri0, stat.min = stat.min(obj), k = i, abundance = ai, taxa.width = taxa.width, layer.width = layer.width,
+					col.width = col.width, unit = unit, lang = lang, clusters = clusters[ i ], constancy = constancy,
+					#	labels have to be unique
+					label = paste(label, i, sep = "-")),
 				"% pagebreak",
 				"\\newpage")
 	}
 
 	#	the table is wide, use narrow margins
-	tex <- template2(paper = paper, fontsize = fontsize, margin = "15mm")
+	tex <- template2(paper = paper, fontsize = fontsize, lang = lang, margin = "15mm")
 	
 	tex[[2]] <- unlist(r)
 	
@@ -104,26 +113,26 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 }
 
 #	latex standard triplet
-latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none") {
+latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, ...) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	stopifnot(length(file) == 3)
 	
 	if (missing(path)) {
-		message("write files to", path)		
+		message("write files to ", path)		
 	}
 	
 	#if (length(paper) == 3) {		
 	#}
 	
 	file <- file.path(path, paste0(suffix, file))
-	x <- synoptic(obj, stat.min = stat.min, p.max = p.max, p.adjust = p.adjust)
+	x <- synoptic(obj, stat.min = stat.min, p.max = p.max, p.adjust = p.adjust, pr.min = pr.min)
 	
 	if (any(d(x))) {
 		latex2(x,
 		file = file[ 1 ],
 		taxa.width = taxa.width[ 1 ],
 		fontsize = fontsize[ 1 ],
-		paper = paper[ 1 ])
+		paper = paper[ 1 ], ...)
 	} else {
 		warning("not a single diagnostic species, skip file ", file[ 1 ], call. = FALSE)
 	}
@@ -133,15 +142,15 @@ latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper
 		file = file[ 2 ], faithful = FALSE,
 		taxa.width = taxa.width[ 2 ],
 		fontsize = fontsize[ 2 ],
-		paper = paper[ 2 ])
+		paper = paper[ 2 ], ...)
 	} else {
 		warning("no remaining species, skip file ", file[ 2 ], call. = FALSE)
 	}
 
-	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE, p.adjust = p.adjust),
+	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE, p.adjust = p.adjust, pr.min = pr.min),
 	file = file[ 3 ],
 	faithful = FALSE,
 	taxa.width = taxa.width[ 3 ],
 	fontsize = fontsize[ 3 ],
-	paper = paper[ 3 ])
+	paper = paper[ 3 ], ...)
 }

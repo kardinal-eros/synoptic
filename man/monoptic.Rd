@@ -9,7 +9,7 @@ Create monoptic objects.
 Create an object of class \code{monoptic} where clusters are separated from a \code{\linkS4class{VegsoupPartitionFidelity}} object.
 }
 \usage{
-monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none")
+monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1)
 }
 \arguments{
   \item{obj}{
@@ -28,6 +28,10 @@ monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none"
 \code{character}. Method to adjust the p-values of the Fisher test for multiple
 testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The default
 \code{"none"} applies no adjustment.
+}
+  \item{pr.min}{
+\code{numeric}. Minimum number of occurrences for a species to be reported as
+private to a cluster. The default \code{1} includes single records.
 }
 }
 

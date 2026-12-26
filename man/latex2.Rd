@@ -8,20 +8,22 @@
 Write table to Latex
 }
 \description{
-A simple interface to write a file that can be typesetted with latex.
+A simple interface to write a file that can be typeset with LaTeX.
 }
 \usage{
 latex2(obj, file = "foo.tex", faithful = TRUE, abundance = 0,
-       taxa.width = 70, layer.width = 2, col.width = 2,
-       unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt")
+       taxa.width = 70, layer.width = NULL, col.width = NULL,
+       unit = "mm", paper = "a3paper", warn = FALSE, fontsize = "10pt",
+       lang = c("en", "de"), clusters = NULL,
+       constancy = c("percent", "class"), label = "THELABEL")
 
-latex2triplet(obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"),
+latex2triplet(obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"),
        taxa.width = c(70,70,70), fontsize = c("10pt", "10pt", "10pt"),
        file = c("faithful.tex","remaining.tex","monoptic.tex"),
-       path = tempdir(), suffix = NULL, p.adjust = "none")
+       path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, ...)
 
 template2(paper = "a4paper", color = "lightgray", fontsize = "10pt",
-          margin = NULL)
+          margin = NULL, lang = "en")
 }
 \arguments{
   \item{obj}{
@@ -40,17 +42,19 @@ the monoptic tables.
 The default of \code{abundance = 0} suppresses the creation of a table footer.
 }
   \item{taxa.width}{
-\code{numeric}. With of the column containing scientific species names.
+\code{numeric}. Width of the column containing scientific species names.
 See also \code{unit}.
 }
   \item{layer.width}{
-\code{numeric}. With of the column containing the layer assignment.
+\code{numeric}. Minimum width of the column containing the layer assignment. The
+default \code{NULL} uses the natural width.
 }
   \item{col.width}{
-\code{numeric}. Width of remaining columns.
+\code{numeric}. Minimum width of remaining columns. The default \code{NULL} uses the
+natural width.
 }
   \item{unit}{
-\code{character}. Any unit suitable for Latex.
+\code{character}. Any unit suitable for LaTeX. Applies to all widths.
 }
   \item{warn}{
 \code{logical}. Print warnings.
@@ -86,10 +90,33 @@ and \emph{colortbl}.
 testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The default
 \code{"none"} applies no adjustment.
 }
+  \item{pr.min}{
+\code{numeric}. Minimum number of occurrences for a species to be reported as
+private to a cluster. The default \code{1} includes single records.
+}
+  \item{lang}{
+\code{character}. Language of captions and column names, either \code{"en"} or
+\code{"de"}.
+}
+  \item{clusters}{
+\code{character}. Names of the clusters, one for each cluster. The default
+\code{NULL} uses cluster numbers. Long names widen the columns of synoptic tables.
+}
+  \item{constancy}{
+\code{character}. Give constancy as \code{"percent"} or \code{"class"}, see
+\code{\link{cs.class}}.
+}
+  \item{label}{
+\code{character}. LaTeX label of the table. For \code{'monoptic'} objects the
+number of the cluster is appended, e.g. \code{THELABEL-1}.
+}
+  \item{\dots}{
+Further arguments passed to \code{latex2}, e.g. \code{lang} or \code{clusters}.
+}
 }
 \details{
 \code{latex2} can be used in three flavors. Given an object of class
-\code{'synoptic'} \code{latex2(obj, faithful = TRUE} generates a table of 
+\code{'synoptic'} \code{latex2(obj, faithful = TRUE)} generates a table of 
 faithful species only, whereas setting \code{faithful = FALSE} will produce 
 a table of all remaining species not meeting the threshold of \code{stat.min}. 
 
@@ -129,8 +156,12 @@ library(vegsoup)
 x <- synoptic(fidelity(VegsoupPartition(coenoflex(), k = 3)))
 
 # generate LaTex file
-latex2(x, file = tempfile()) # defasult is faithful = TRUE
+latex2(x, file = tempfile()) # default is faithful = TRUE
 latex2(x, file = tempfile(), faithful = FALSE)
+
+# German text, named clusters and constancy classes
+latex2(x, file = tempfile(), lang = "de", clusters = c("A", "B", "C"),
+       constancy = "class")
 
 x <- monoptic(fidelity(VegsoupPartition(coenoflex(), k = 3)))
 
