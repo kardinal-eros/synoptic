@@ -68,7 +68,7 @@ begin.longtable <- function (width = 0, columntype = "p", unit = "mm") {
 }
 
 #	construct caption markup
-caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL) {
+caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL, p.method = "none") {
 	if (missing(what)) what <- "synoptic"
 	WHAT <- c("synoptic", "monoptic")
 	what <- match.arg(what, WHAT)
@@ -110,6 +110,10 @@ caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = N
 		), collapse = "")
 	}
 		
+	if (p.method != "none") {
+		r <- paste0(r, " P-values of Fisher test adjusted for multiple testing (", p.method, ").")
+	}
+
 	r <- paste0("\\caption{", r, "}", collapse = "")
 	return(r)
 }
@@ -126,7 +130,7 @@ list2tex.synoptic <- function (x, seperate = TRUE, what = "cluster") {
 	WHAT <- c("layer", "cluster")
 	what <- match.arg(what, WHAT, several.ok = FALSE)
 	
-	r <- cbind(tt(x), ll(x), nc.c.tex(x))
+	r <- cbind(escape.tex(tt(x)), ll(x), nc.c.tex(x))
 	r <- apply(r, 1, function (x) paste(paste(x, collapse = " & "), "\\tabularnewline"))
 
 	if (seperate) {
@@ -160,7 +164,7 @@ footer <- function (x, columns = 2, abundance) {
 			r[ ] <- paste(r, ct(x), sep = ":")
 			r[ ct(x) == 0 ] <- ""
 			r <- apply(r, 1, function (x) paste(x[ x != "" ], collapse = ","))
-			r <- cbind(tt(x), ll(x), ll.o(x), r)
+			r <- cbind(escape.tex(tt(x)), ll(x), ll.o(x), r)
 			r <- r[ order(r[ ,1 ], r[ ,3 ]), -3 ]
 
 			r <- paste(apply(r, 1, paste, collapse = " "), collapse = ", ")
@@ -178,7 +182,7 @@ footer <- function (x, columns = 2, abundance) {
 				r <- "% no footer appended"
 			}
 	} else {
-		r <- tt(x)
+		r <- escape.tex(tt(x))
 		i <- pr(x)
 		
 		if (any(i)) {
@@ -291,7 +295,7 @@ longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 	head <- c(head1, "\\tabularnewline", head2)
 	r[[  2 ]] <- begin.longtable(width = c(taxa.width, layer.width, rep(3.2, nc)),
 								columntype = c("p", "c", rep("X", nc)) )
-	r[[  3 ]] <- caption(stat.min = stat.min, what = "synoptic", nc.n = nc.n, sp = sp )
+	r[[  3 ]] <- caption(stat.min = stat.min, what = "synoptic", nc.n = nc.n, sp = sp, p.method = p.method(x))
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot
@@ -369,7 +373,7 @@ longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 								columntype = c("p", "c", "X", rep("d", 6)) )
 	}
 	r[[  2 ]] <- columntypes
-	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n) #length(unique(tt(x)))
+	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n, p.method = p.method(x)) #length(unique(tt(x)))
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot

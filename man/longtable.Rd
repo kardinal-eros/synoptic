@@ -3,6 +3,7 @@
 \alias{longtable.synoptic}
 \alias{longtable.monoptic}
 \alias{glyphs}
+\alias{escape.tex}
 \alias{caption}
 \alias{footer}
 \alias{list2tex}
@@ -23,9 +24,11 @@ longtable(x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 
 list2tex(x, seperate, what)
 begin.longtable(width = 0, columntype = "p", unit = "mm")
 multicolumn(text = "NULL", format = "c", number = 1, newline = FALSE, textbf = FALSE)
-caption(stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL)
+caption(stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL,
+        p.method = "none")
 footer(x, columns = 2, abundance)
 glyphs(x)
+escape.tex(x)
 }
 
 \arguments{
@@ -40,6 +43,9 @@ glyphs(x)
 }
   \item{sp}{
 \code{numeric}. Number of species.
+}
+  \item{p.method}{
+\code{character}. Method used to adjust p-values, see \code{\link{p.method}}.
 }
   \item{taxa.width}{
 \code{numeric}. With of the column containing scientific species names.
@@ -99,6 +105,8 @@ and put to the table footer.
 }
 \details{
 These are all helper function applied by \code{latex2}.
+
+\code{escape.tex} escapes the characters \verb{&}, \verb{\%}, \verb{_} and \verb{#} in a character vector, unless they are already preceded by a backslash.
 }
 \value{
 \code{character}.

@@ -104,7 +104,7 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 }
 
 #	latex standard triplet
-latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL) {
+latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none") {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	stopifnot(length(file) == 3)
 	
@@ -116,7 +116,7 @@ latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper
 	#}
 	
 	file <- file.path(path, paste0(suffix, file))
-	x <- synoptic(obj, stat.min = stat.min, p.max = p.max)
+	x <- synoptic(obj, stat.min = stat.min, p.max = p.max, p.adjust = p.adjust)
 	
 	if (any(d(x))) {
 		latex2(x,
@@ -138,7 +138,7 @@ latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper
 		warning("no remaining species, skip file ", file[ 2 ], call. = FALSE)
 	}
 
-	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE),
+	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE, p.adjust = p.adjust),
 	file = file[ 3 ],
 	faithful = FALSE,
 	taxa.width = taxa.width[ 3 ],

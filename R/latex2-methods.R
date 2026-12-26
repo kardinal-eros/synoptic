@@ -1,4 +1,10 @@
 ###	section of Latex typesetting function
+#	latex utility function to escape special characters in taxon names
+#	characters already escaped with a backslash are left as they are
+escape.tex <- function (x) {
+	gsub("(?<!\\\\)([&%_#])", "\\\\\\1", x, perl = TRUE)
+}
+
 #	class synoptic
 #	latex utility function to warp fisher test sig. symbols in math superscript
 ft.tex <- function (x) {
@@ -84,7 +90,7 @@ q.tex <- function (x) {
 }
 #	latex utility function to highlight faithful and private species
 tt.tex <- function (x) {
-	r <- tt(x)
+	r <- escape.tex(tt(x))
 
 	#	faithful in this particular partition: bold
 	i1 <- dc(x) & ft.t(x)	

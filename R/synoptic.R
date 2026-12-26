@@ -1,10 +1,13 @@
-synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE) {
+synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none") {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE	
+	p.adjust <- match.arg(p.adjust, p.adjust.methods)
 
 	fm <- getStat(obj)               # fidelity measure
 
 	ft <- FisherTest(obj)            # fisher test
+	#	adjust for multiple testing, all species in all clusters are one family of tests
+	if (p.adjust != "none") ft[] <- stats::p.adjust(as.vector(ft), method = p.adjust)
 
 	ct <- contingency(obj)           # contingency table
 	cs <- constancy(obj)             # constancy table
@@ -76,7 +79,8 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE) {
 			
 			nc.n = as.vector(nc.n),  # number of sites per cluster
 			stat.min = stat.min,     # value of stat.min as defined in call
-			p.max = p.max            # value of p.max as defined in call
+			p.max = p.max,           # value of p.max as defined in call
+			p.adjust = p.adjust      # method used to adjust p-values
 			)
 		}, simplify = FALSE)
 	names(r) <- rownames(cs)
