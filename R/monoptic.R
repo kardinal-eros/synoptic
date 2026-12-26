@@ -1,8 +1,8 @@
-monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE) {
+monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none") {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE
 	
-	obj <- synoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = coverscale)
+	obj <- synoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = coverscale, p.adjust = p.adjust)
 	#	split by cluster and retain only the species that occur in that cluster
 	r <- sapply(1:nc(obj), function (x) {
 		obj[ oc(obj)[ , x ]	]
@@ -22,7 +22,8 @@ monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE) {
 	}
 	
 	names(r) <- 1:length(r)
-	class(r) <- c("list", "monoptic")
+	#	monoptic has to come first, otherwise as.data.frame dispatches on list
+	class(r) <- c("monoptic", "list")
 	return(r)
 }
 

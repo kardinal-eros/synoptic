@@ -27,6 +27,7 @@
 
 .stat.min <- function (x) x$stat.min
 .p.max    <- function (x) x$p.max
+.p.adjust <- function (x) if (is.null(x$p.adjust)) "none" else x$p.adjust # objects prior to 0.1-7
 .nc.n     <- function (x) x$nc.n
 
 #	exported functions
@@ -72,6 +73,15 @@ p.max <- function (x) {
 }
 
 	
+# method used to adjust p-values of fisher test
+p.method <- function (x) {
+		if (inherits(x, "monoptic") & inherits(x, "list")) {
+			.p.adjust(x[[ 1 ]][[ 1 ]])
+		} else {
+			.p.adjust(x[[ 1 ]])
+		}
+}
+
 #	numeric matrix of fidelity values
 fm     <- function (x) {
 		if (inherits(x, "monoptic")) {

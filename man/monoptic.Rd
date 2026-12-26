@@ -9,7 +9,7 @@ Create monoptic objects.
 Create an object of class \code{monoptic} where clusters are separated from a \code{\linkS4class{VegsoupPartitionFidelity}} object.
 }
 \usage{
-monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE)
+monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none")
 }
 \arguments{
   \item{obj}{
@@ -23,6 +23,11 @@ monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE)
 }
   \item{coverscale}{
 \code{logical}. Report quantiles in original abundance scale.
+}
+  \item{p.adjust}{
+\code{character}. Method to adjust the p-values of the Fisher test for multiple
+testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The default
+\code{"none"} applies no adjustment.
 }
 }
 

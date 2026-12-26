@@ -18,7 +18,7 @@ latex2(obj, file = "foo.tex", faithful = TRUE, abundance = 0,
 latex2triplet(obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"),
        taxa.width = c(70,70,70), fontsize = c("10pt", "10pt", "10pt"),
        file = c("faithful.tex","remaining.tex","monoptic.tex"),
-       path = tempdir(), suffix = NULL)
+       path = tempdir(), suffix = NULL, p.adjust = "none")
 
 template2(paper = "a4paper", color = "lightgray", fontsize = "10pt",
           margin = NULL)
@@ -81,6 +81,11 @@ and \emph{colortbl}.
   \item{suffix}{
 \code{character}. String to be pasted to file names.
 }
+  \item{p.adjust}{
+\code{character}. Method to adjust the p-values of the Fisher test for multiple
+testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The default
+\code{"none"} applies no adjustment.
+}
 }
 \details{
 \code{latex2} can be used in three flavors. Given an object of class
@@ -104,6 +109,9 @@ For objects of class \code{'monoptic'} the abundance threshold is estimated for
 each partition as 10 percent of plots if argument \code{abundance} is missing. 
 All species are shown if none exceeds the threshold, e.g. in partitions with a
 single plot.
+
+The characters \verb{&}, \verb{\%}, \verb{_} and \verb{#} in taxon names are escaped,
+unless they are already preceded by a backslash.
 }
 \value{
 In case of \code{template} a list of characters, other wise a file written

@@ -6,6 +6,7 @@
 \alias{nc.n}
 \alias{stat.min}
 \alias{p.max}
+\alias{p.method}
 \alias{fm}
 \alias{fm.m}
 \alias{cs}
@@ -46,6 +47,7 @@ nc.n(x)
 
 stat.min(x)
 p.max(x)
+p.method(x)
 
 fm(x)
 fm.m(x)
@@ -104,6 +106,9 @@ pr(x)
   }
   \item{ \code{p.max} }{
     Reports the applied threshold value of Fisher test.
+  }
+  \item{ \code{p.method} }{
+    Reports the method used to adjust p-values of the Fisher test.
   }
   \item{ \code{fm} }{
     Returns fidelity values.
