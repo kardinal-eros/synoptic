@@ -7,33 +7,31 @@ latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 	#	not in a combination because ft.c is NA if not within p.max
 	#	is.na(ft.c(rr0)) # use for tex commands
 
-	if (!any(d(obj))) {
-		stop("not a single diagnostic species, try to decrease stat.min or increase p.max")
-	}
-		
 	#	rare species
 	r0 <- obj[ fq(obj) <= abundance ]
 
-	#	abundant species
-	r  <- obj[ fq(obj) > abundance ]
-
-	#	the faithful species
-	rd <- r[ d(r) ]
+	#	abundant species that are faithful
+	rd <- obj[ fq(obj) > abundance & d(obj) ]
 
 	#	the remaining non faithful species
-	rr <- r[ !d(r) ]
+	rr <- obj[ fq(obj) > abundance & !d(obj) ]
+	
+	if (faithful & length(rd) == 0) {
+		stop("not a single diagnostic species, try to decrease stat.min or increase p.max")
+	}
+	if (!faithful & length(rr) == 0) {
+		stop("no remaining species, try to increase stat.min or decrease p.max or abundance")
+	}
 	
 	#	order
-	rd <- fq.up(rd)
-	rd <- fm.up(rd)
-	rd <- ft.up(rd, warn = warn)
-	rd <- ll.up(rd)
-		
-	rr <- fq.up(rr)
-	rr <- ft.up(rr, warn = warn)
-	rr <- ll.up(rr)
-	
-	if (faithful) r <- rd else r <- rr
+	if (faithful) {
+		r <- fq.up(rd)
+		r <- fm.up(r)
+	} else {
+		r <- fq.up(rr)
+	}
+	r <- ft.up(r, warn = warn)
+	r <- ll.up(r)
 	
 	class(r) <- "synoptic" # we loose class somewhere
 	
@@ -69,11 +67,18 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 			message("estimated threshold abundance for rare species in partition ", i, ": ", abundance)			
 		}
 		
+		#	do not drop all species, e.g. if there is only a single plot
+		ai <- abundance
+		if (all(fq(ri) <= ai)) {
+			ai <- 0
+			message("no species above threshold abundance in partition ", i, ", show all species")
+		}
+		
 		#	rare species
-		ri0 <- ri[ fq(ri) <= abundance ]
+		ri0 <- ri[ fq(ri) <= ai ]
 
 		#	abundant species
-		ri  <- ri[ fq(ri) > abundance ]
+		ri  <- ri[ fq(ri) > ai ]
 		
 		#	order
 		ri <- fm.up(ri)
@@ -82,12 +87,13 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 
 		r[[ i ]] <- c(
 			paste("% cluster", i),
-				longtable(x = ri, y = ri0, stat.min = stat.min(obj), k = i, abundance = abundance, taxa.width = taxa.width, layer.width = layer.width),
+				longtable(x = ri, y = ri0, stat.min = stat.min(obj), k = i, abundance = ai, taxa.width = taxa.width, layer.width = layer.width),
 				"% pagebreak",
 				"\\newpage")
 	}
 
-	tex <- template2(paper = paper, fontsize = fontsize)
+	#	the table is wide, use narrow margins
+	tex <- template2(paper = paper, fontsize = fontsize, margin = "15mm")
 	
 	tex[[2]] <- unlist(r)
 	
@@ -100,6 +106,7 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 #	latex standard triplet
 latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
+	stopifnot(length(file) == 3)
 	
 	if (missing(path)) {
 		message("write files to", path)		
@@ -108,20 +115,31 @@ latex2triplet <- function (obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper
 	#if (length(paper) == 3) {		
 	#}
 	
-	latex2(synoptic(obj, stat.min = stat.min, p.max = p.max),
-	file = file.path(path, paste0(suffix, "faithful.tex")),
-	taxa.width = taxa.width[ 1 ],
-	fontsize = fontsize[ 1 ],
-	paper = paper[ 1 ])
+	file <- file.path(path, paste0(suffix, file))
+	x <- synoptic(obj, stat.min = stat.min, p.max = p.max)
+	
+	if (any(d(x))) {
+		latex2(x,
+		file = file[ 1 ],
+		taxa.width = taxa.width[ 1 ],
+		fontsize = fontsize[ 1 ],
+		paper = paper[ 1 ])
+	} else {
+		warning("not a single diagnostic species, skip file ", file[ 1 ], call. = FALSE)
+	}
 
-	latex2(synoptic(obj, stat.min = stat.min, p.max = p.max),
-	file = file.path(path, paste0(suffix, "remaining.tex")), faithful = FALSE,
-	taxa.width = taxa.width[ 2 ],
-	fontsize = fontsize[ 2 ],
-	paper = paper[ 2 ])
+	if (!all(d(x))) {
+		latex2(x,
+		file = file[ 2 ], faithful = FALSE,
+		taxa.width = taxa.width[ 2 ],
+		fontsize = fontsize[ 2 ],
+		paper = paper[ 2 ])
+	} else {
+		warning("no remaining species, skip file ", file[ 2 ], call. = FALSE)
+	}
 
 	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE),
-	file = file.path(path, paste0(suffix, "monoptic.tex")),
+	file = file[ 3 ],
 	faithful = FALSE,
 	taxa.width = taxa.width[ 3 ],
 	fontsize = fontsize[ 3 ],

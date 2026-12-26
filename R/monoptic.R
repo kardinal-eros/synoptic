@@ -13,13 +13,10 @@ monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE) {
 		ri <- r[[ i ]]
 		
 		ri <- sapply(ri, function (y) {
-			sapply(y, function (z) {
-				if (length(z) > 1) { 
-					z[ i ]
-				} else {
-					z
-				}
-			}, simplify = FALSE)
+			#	ft.c is an index to clusters, not a value for each cluster
+			j <- lengths(y) > 1 & names(y) != "ft.c"
+			y[ j ] <- lapply(y[ j ], "[", i)
+			y
 		}, simplify = FALSE)
 		r[[ i ]] <- ri
 	}

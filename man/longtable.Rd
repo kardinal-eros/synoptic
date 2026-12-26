@@ -18,7 +18,7 @@ LaTex utility functions to create longtable structure.
 }
 \usage{
 longtable(x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10,
-          columntype = "p", unit = "mm", nc = nc(x), nc.n = nc.n(x), k, seperate = TRUE,
+          columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE,
           what = "layer", abundance = 0, columns = 2)
 list2tex(x, seperate, what)
 begin.longtable(width = 0, columntype = "p", unit = "mm")
@@ -36,7 +36,7 @@ glyphs(x)
 \code{synoptic} object giving the content of the table footer (usually the rare species).
 }
   \item{stat.min}{
-\code{numeric}. Threshold value of fidelity statistics. See function \code{\link{synoptic}}.
+\code{numeric}. Threshold value of fidelity statistics. If \code{NULL} obtained from \code{x}. See function \code{\link{synoptic}}.
 }
   \item{sp}{
 \code{numeric}. Number of species.
@@ -57,10 +57,10 @@ glyphs(x)
 \code{character}. Any unit suitable for Latex.
 }
   \item{nc}{
-\code{numeric}. See \code{\link{nc}}
+\code{numeric}. If \code{NULL} obtained from \code{x}, see \code{\link{nc}}.
 }
   \item{nc.n}{
-\code{numeric}. See \code{\link{nc.n}}
+\code{numeric}. If \code{NULL} obtained from \code{x}, see \code{\link{nc.n}}.
 }
   \item{k}{
 \code{numeric}. Useful for class monoptic only.

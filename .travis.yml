@@ -2,6 +2,6 @@ language: R
 cache: packages
 sudo: required
 r_github_packages:
-  - rforge/vegsoup/pkg
+  - kardinal-eros/vegsoup/pkg
   - kardinal-eros/linktaxa
 
