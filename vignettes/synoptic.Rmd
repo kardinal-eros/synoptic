@@ -1,0 +1,100 @@
+---
+title: "Synoptic tables with synoptic"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Synoptic tables with synoptic}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The package builds synoptic tables from partitions of vegetation plots
+computed with package *vegsoup*. This vignette goes from a data set to
+finished tables.
+
+## From plots to a synoptic object
+
+We classify the plots of data set `windsfeld` into three clusters and compute
+fidelity values, here the default measure of `fidelity()`.
+
+```{r, message = FALSE}
+library(vegsoup)
+library(synoptic)
+
+data(windsfeld)
+obj <- VegsoupPartition(updateVegsoup(windsfeld), k = 3)
+obj <- fidelity(obj, verbose = FALSE)
+
+x <- synoptic(obj)
+summary(x)
+```
+
+A species is *faithful* if, in the same cluster, its fidelity value reaches
+`stat.min` and the p-value of Fisher's exact test does not exceed `p.max`.
+
+## Multiple testing
+
+Each species is tested against each cluster, which adds up to many tests. With
+a threshold of 0.05 some species will appear significant by chance. Argument
+`p.adjust` takes any method of `p.adjust()`:
+
+```{r}
+x.bh <- synoptic(obj, p.adjust = "BH")
+c(none = sum(d(x)), BH = sum(d(x.bh)))
+```
+
+Note that the clusters were derived from the same species data. P-values
+therefore describe how well a species characterizes a cluster, they are not a
+test of the classification itself.
+
+## Tables in R
+
+`as.data.frame()` returns one row for each species:
+
+```{r}
+tab <- as.data.frame(x.bh)
+tab <- tab[tab$faithful, c("taxon", "layer", "constancy.1", "constancy.2", "constancy.3")]
+knitr::kable(tab, row.names = FALSE)
+```
+
+With `long = TRUE` there is one row for each species and cluster. Use
+`write.csv()` to continue in a spreadsheet.
+
+Constancy classes are available from `cs.class()`:
+
+```{r}
+head(cs.class(x))
+```
+
+## One table for each cluster
+
+`monoptic()` splits the table by cluster and retains the species that occur in
+it. *Private* species occur in a single cluster only. Many of them are single
+records, `pr.min` sets a minimum number of occurrences:
+
+```{r}
+m1 <- as.data.frame(monoptic(obj))
+m3 <- as.data.frame(monoptic(obj, pr.min = 3))
+rbind(pr.min.1 = tapply(m1$private, m1$cluster, sum),
+      pr.min.3 = tapply(m3$private, m3$cluster, sum))
+```
+
+## LaTeX
+
+`latex2()` writes a complete LaTeX document. Captions name the fidelity measure
+and all thresholds. Clusters can be named, constancy can be given in classes,
+and text is available in English and German:
+
+```{r}
+file <- tempfile(fileext = ".tex")
+latex2(x.bh, file = file, lang = "de", constancy = "class",
+       clusters = c("Typ A", "Typ B", "Typ C"))
+grep("caption{", readLines(file), value = TRUE, fixed = TRUE)
+```
+
+`latex2triplet()` writes three files at once: faithful species, remaining
+species, and the tables for each cluster. It takes the same arguments. Run
+`pdflatex` about three times until the column widths are settled.

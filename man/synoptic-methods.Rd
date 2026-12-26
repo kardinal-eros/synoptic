@@ -2,14 +2,18 @@
 
 \name{synoptic-methods}
 
+\alias{synoptic-methods}
 \alias{nc}
 \alias{nc.n}
 \alias{stat.min}
 \alias{p.max}
 \alias{p.method}
+\alias{pr.min}
+\alias{stat.method}
 \alias{fm}
 \alias{fm.m}
 \alias{cs}
+\alias{cs.class}
 \alias{ct}
 \alias{oc}
 \alias{fq}
@@ -48,11 +52,14 @@ nc.n(x)
 stat.min(x)
 p.max(x)
 p.method(x)
+pr.min(x)
+stat.method(x)
 
 fm(x)
 fm.m(x)
 
 cs(x)
+cs.class(x)
 ct(x)
 oc(x)
 fq(x)
@@ -110,6 +117,12 @@ pr(x)
   \item{ \code{p.method} }{
     Reports the method used to adjust p-values of the Fisher test.
   }
+  \item{ \code{pr.min} }{
+    Reports the minimum number of occurrences for private species.
+  }
+  \item{ \code{stat.method} }{
+    Reports the name of the fidelity measure.
+  }
   \item{ \code{fm} }{
     Returns fidelity values.
   }
@@ -118,6 +131,10 @@ pr(x)
   }
   \item{ \code{cs} }{
     Returns a constancy table.
+  }
+  \item{ \code{cs.class} }{
+    Returns a table of constancy classes, I (up to 20 percent), II (40), III (60),
+    IV (80) and V (100). Absent species give an empty string.
   }
   \item{ \code{ct} }{
     Returns a contingency table.
@@ -161,12 +178,13 @@ pr(x)
     Returns the clusters for which a Fisher test is significant.
   }
   \item{ \code{ff} }{
-    Reports if fidelity measure is above threshold \verb{stat.min} and at least
-    one Fisher test is significant (\verb{p.max}).
+    Reports species with at least one significant Fisher test (\verb{p.max})
+    that are not faithful in the sense of \code{d}, because the fidelity value of
+    the respective cluster is below threshold \verb{stat.min}.
   }
   \item{ \code{ft.any} }{
-    Reports if at least one cluster is significant for a Fisher test
-    and a given species.
+    Reports if at least one species is significant for a Fisher test
+    in any cluster.
   }
   \item{ \code{q0}, \code{q0.25}, \code{q0.5}, \code{q0.75}, \code{q1} }{
     Get abundance quantiles (min, lower, median, upper, max).
@@ -177,7 +195,8 @@ pr(x)
     returned.
   }
   \item{ \code{pr} }{
-    Reports the private species, those occurring in a particular cluster only.
+    Reports the private species, those occurring in a particular cluster only,
+    with at least \code{pr.min} occurrences. Only applicable for class \verb{monoptic}.
   }
  }
 
@@ -214,10 +233,10 @@ pr(x)
   \item{
     \code{d},
     \code{ff},
-    \code{ft.any}
+    \code{ft.any},
     \code{pr}
   }{
-    Return \verb{logical} vectors.
+    Return \verb{logical} vectors, \code{ft.any} of length 1.
   }
 
   \item{
@@ -239,7 +258,7 @@ pr(x)
   \item{
      \code{ft.t}
   }{
-    Returns a \verb{logical} vector sigifing if Fisher test threshold
+    Returns a \verb{logical} vector signifying if Fisher test threshold
     (\verb{p.max}) is achieved.
   }
 
@@ -283,6 +302,8 @@ fm(x)
 fm.m(x)
 # constancy table
 cs(x)
+# constancy classes
+cs.class(x)
 # contingency table
 ct(x)
 # matrix of species occurences
@@ -306,8 +327,7 @@ ft.s(x)
 ft.n(x)
 # clusters for which Fisher test is significant
 ft.c(x)
-# fidelity measure above threshold and
-# at least one significant Fisher test
+# at least one significant Fisher test, but not faithful
 ff(x)
 # at least one species is significant for a Fisher test
 ft.any(x)

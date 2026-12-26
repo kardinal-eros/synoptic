@@ -1,2 +1,4 @@
 ^README\.md$
-^\.travis\.yml$
+^\.github$
+^doc$
+^Meta$

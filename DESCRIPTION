@@ -1,13 +1,18 @@
 Package: synoptic
 Type: Package
 Title: Synoptic Tables for Vegsoup Objects
-Version: 0.1-7
+Version: 0.1-8
 Date: 2026-12-26
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 					 email = "kardinal.eros@gmail.com"))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
 Depends: R (>= 3.0.1), vegsoup
-Description: This packages provides a drop-in replacement for the Latex method in package vegsoup (https://github.com/kardinal-eros/vegsoup). Functionality includes treatment of statistical fidelity measures and table sorting options.
+Suggests: knitr, rmarkdown
+VignetteBuilder: knitr
+Remotes: kardinal-eros/vegsoup/pkg
+URL: https://github.com/kardinal-eros/synoptic
+BugReports: https://github.com/kardinal-eros/synoptic/issues
+Description: This package provides a drop-in replacement for the Latex method in package vegsoup (https://github.com/kardinal-eros/vegsoup). Functionality includes treatment of statistical fidelity measures and table sorting options.
 License: GPL (>= 2)
 Encoding: UTF-8
 LazyLoad: yes
@@ -22,3 +27,4 @@ Collate: extract.R
          monoptic.R
          monoptic-methods.R
          as.data.frame.R
+         language.R

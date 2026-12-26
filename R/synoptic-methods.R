@@ -28,6 +28,7 @@
 .stat.min <- function (x) x$stat.min
 .p.max    <- function (x) x$p.max
 .p.adjust <- function (x) if (is.null(x$p.adjust)) "none" else x$p.adjust # objects prior to 0.1-7
+.pr.min   <- function (x) if (is.null(x$pr.min)) 1 else x$pr.min # objects prior to 0.1-8
 .nc.n     <- function (x) x$nc.n
 
 #	exported functions
@@ -73,14 +74,19 @@ p.max <- function (x) {
 }
 
 	
-# method used to adjust p-values of fisher test
-p.method <- function (x) {
-		if (inherits(x, "monoptic") & inherits(x, "list")) {
-			.p.adjust(x[[ 1 ]][[ 1 ]])
-		} else {
-			.p.adjust(x[[ 1 ]])
-		}
+# first species of synoptic and monoptic objects, or lists of the latter
+.first <- function (x) {
+		if (inherits(x, "monoptic") & inherits(x, "list")) x[[ 1 ]][[ 1 ]] else x[[ 1 ]]
 }
+
+# method used to adjust p-values of fisher test
+p.method <- function (x) .p.adjust(.first(x))
+
+# minimum number of occurrences for private species
+pr.min <- function (x) .pr.min(.first(x))
+
+# name of fidelity measure, NULL for objects prior to 0.1-8
+stat.method <- function (x) .first(x)$stat.method
 
 #	numeric matrix of fidelity values
 fm     <- function (x) {
@@ -102,6 +108,18 @@ cs     <- function (x) {
 			return(t(sapply(x, .cs)))
 		}
 }	
+
+#	character matrix of constancy classes (I to V), empty if absent
+cs.class <- function (x) {
+		r <- ct(x)
+		#	use exact values, not the rounded percentages
+		n <- if (inherits(x, "monoptic")) nc.n(x) else rep(nc.n(x), each = nrow(r))
+		p <- round(r / n * 100, 6)
+		r[] <- as.character(cut(as.vector(p), breaks = c(0, 20, 40, 60, 80, 100),
+			labels = c("I", "II", "III", "IV", "V")))
+		r[ is.na(r) ] <- ""
+		return(r)
+}
 
 #	numeric matrix of contingency values
 ct     <- function (x) {

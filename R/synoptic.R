@@ -1,4 +1,4 @@
-synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none") {
+synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE	
 	p.adjust <- match.arg(p.adjust, p.adjust.methods)
@@ -35,7 +35,7 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 	q0.75 <- qq[ , , qx = "q0.75"]
 	q1 <- qq[ , , qx = "q1"]
 	
-	pr <- private(obj)               # private
+	pr <- private(obj) & ct >= pr.min # private with at least pr.min occurrences
 	sp <- rowSums(ct > 0)            # spread
 
 	#	fisher test significance symbols
@@ -80,7 +80,9 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 			nc.n = as.vector(nc.n),  # number of sites per cluster
 			stat.min = stat.min,     # value of stat.min as defined in call
 			p.max = p.max,           # value of p.max as defined in call
-			p.adjust = p.adjust      # method used to adjust p-values
+			p.adjust = p.adjust,     # method used to adjust p-values
+			pr.min = pr.min,         # value of pr.min as defined in call
+			stat.method = obj@fidelity.method # name of fidelity measure
 			)
 		}, simplify = FALSE)
 	names(r) <- rownames(cs)

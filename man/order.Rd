@@ -27,7 +27,7 @@ fm.ll.fq(x)
 \code{synoptic} object.
 }
   \item{warn}{
-\code{logical} pruint warnings.
+\code{logical} print warnings.
 }
 
 }
@@ -37,7 +37,7 @@ fm.ll.fq(x)
 \item \code{ll.up} order by layer
 \item \code{fm.up} order by fidelity values
 \item \code{ft.up} move significant fisher test to table top
-\item \code{fm.fq} order by maximum cluster fidelity, layer and decreasing frequency
+\item \code{fm.fq} order by maximum cluster fidelity and decreasing frequency
 \item \code{fm.ll.fq} order by maximum cluster fidelity, layer and decreasing frequency
 }
 }
@@ -51,6 +51,16 @@ Roland Kaiser
 \code{\link{latex2}}
 }
 \examples{
-# Nothing here yet
+library(vegsoup)
+x <- synoptic(fidelity(VegsoupPartition(coenoflex(), k = 3)))
+
+# most frequent species first
+head(fq(fq.up(x)))
+
+# functions can be combined, the last one takes precedence
+x <- fq.up(x)
+x <- fm.up(x)
+x <- ft.up(x)
+head(cs.ft(x))
 }
 \keyword{ manip }

@@ -27,14 +27,14 @@
 # class synoptic
 ft.tex(x)
 cs.tex(x)
-cs.tex.d(x, align = "+")
+cs.tex.d(x, align = "+", constancy = "percent")
 fm.tex(x, round = 2, ns = TRUE, threshold = 50, sign = TRUE)
 ft.fm.tex(x, math = FALSE)
-nc.c.tex(x, command = "\\\\cc")
+nc.c.tex(x, command = "\\\\cc", constancy = "percent")
 
 # class momoptic
 ct.tex(x)
-ct.tex.d(x, align = "+")
+ct.tex.d(x, align = "+", constancy = "percent")
 q.tex(x)
 tt.tex(x)
 }
@@ -66,6 +66,9 @@ tt.tex(x)
  \item{command}{
   \code{character}. LaTex command to apply cell colors. See \code{\link{template2}}.
  }
+ \item{constancy}{
+  \code{character}. Either \code{"percent"} or \code{"class"}, see \code{\link{cs.class}}.
+ }
 }
 
 \details{
@@ -79,7 +82,11 @@ tt.tex(x)
 Roland Kaiser
 }
 \examples{
-# Nothing here yet.
+library(vegsoup)
+x <- synoptic(fidelity(VegsoupPartition(coenoflex(), k = 3)))
+
+head(ft.fm.tex(x))
+head(nc.c.tex(x, constancy = "class"))
 }
 
 \keyword{ manip }

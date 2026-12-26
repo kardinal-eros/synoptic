@@ -11,14 +11,14 @@ glyphs <- function (x) {
 }
 
 #	latex template with column types
-template2 <- function (paper = "a4paper", color = "lightgray", fontsize = "10pt", margin = NULL) {
+template2 <- function (paper = "a4paper", color = "lightgray", fontsize = "10pt", margin = NULL, lang = "en") {
 	if (!is.null(margin)) paper <- paste0(paper, ",margin=", margin)
 	r <- list(
 		c(
 			"\\documentclass[", fontsize, "]{article}",
 			paste0("\\usepackage[", paper, "]{geometry}"),
 			"\\usepackage[T1]{fontenc}",
-			"\\usepackage[english]{babel}",
+			paste0("\\usepackage[", .text(lang)$babel, "]{babel}"),
 			"\\usepackage{array, dcolumn, booktabs, longtable}",
 			"\\usepackage{multicol}",
 			"\\usepackage{xcolor,colortbl}",
@@ -67,70 +67,49 @@ begin.longtable <- function (width = 0, columntype = "p", unit = "mm") {
 	return(r)	
 }
 
+#	set a minimum width in a table cell, text wider than that is not affected
+minwidth <- function (text, width = NULL, unit = "mm") {
+	if (is.null(width)) return(text)
+	paste0("\\makebox[\\ifdim\\width<", width, unit, " ", width, unit, "\\else\\width\\fi]{", text, "}")
+}
+
 #	construct caption markup
-caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL, p.method = "none") {
-	if (missing(what)) what <- "synoptic"
-	WHAT <- c("synoptic", "monoptic")
-	what <- match.arg(what, WHAT)
-	
+caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL, p.method = "none", stat.method = NULL, p.max = NULL, pr.min = 1, lang = "en") {
+	what <- match.arg(what)
+	txt <- .text(lang)
+
 	if (what == "synoptic") {
-		r <- paste0(c(
-			"Synoptic table for ",
-			length(nc.n),
-			" partitions. ",
-			"Statistics threshold (multiplied by 100): ",
-			stat.min * 100,
-			". ",
-			"Total number of relevees: ",
-			sum(nc.n),
-			". Number of species in table: ",
-			sp,
-#			". Number of species per cluster: ",
-#			paste(1:length(nc.n), nc.n, sep = ":", collapse = ", "),
-			"."
-		), collapse = "")
+		r <- sprintf(txt$synoptic, length(nc.n))
+	} else {
+		r <- sprintf(txt$monoptic, k, nc.n, sp)
 	}
-	if (what == "monoptic") {
-		r <- paste0(c(
-			"Summary table for partition ",
-			"\\textbf{", k, "}",
-			" with ",
-			nc.n,
-			" plots and ",
-			sp,
-			" species. ", 
-			"Statistics threshold (multiplied by 100): ",
-			stat.min * 100,
-			". ",
-			"Faithful species for this particular partition are depicted in bold face; ",
-			"those beeing faithful to another partition, not this particular one, are highlighted with an asterisc and in bold-italic. ",		
-			"Further, species that are faithful to any partition but do not achieve a significant ",
-			"Fisher test (negatively associated with this particular cluster) are marked with two asteriscs and in italic typeface. ",
-			"Finaly, private species to this cluster are labeled with exclamation mark."
-		), collapse = "")
-	}
-		
-	if (p.method != "none") {
-		r <- paste0(r, " P-values of Fisher test adjusted for multiple testing (", p.method, ").")
+	if (!is.null(stat.method)) r <- c(r, sprintf(txt$stat.method, escape.tex(stat.method)))
+	r <- c(r, sprintf(txt$stat.min, format(stat.min * 100)))
+	if (!is.null(p.max)) r <- c(r, sprintf(txt$p.max, format(p.max)))
+	if (p.method != "none") r <- c(r, sprintf(txt$p.method, p.method))
+	if (what == "synoptic") {
+		r <- c(r, sprintf(txt$total, sum(nc.n), sp))
+	} else {
+		r <- c(r, txt$legend, if (pr.min > 1) sprintf(txt$private.min, pr.min) else txt$private)
 	}
 
-	r <- paste0("\\caption{", r, "}", collapse = "")
+	r <- paste0("\\caption{", paste(r, collapse = " "), "}")
 	return(r)
 }
 
-#	craete generic
-list2tex <- function (x, seperate, what) {
+#	create generic
+list2tex <- function (x, seperate, what, constancy = "percent") {
 	UseMethod("list2tex")
 }	
 
 #	convert list object to tex commands for objects of class synoptic
-list2tex.synoptic <- function (x, seperate = TRUE, what = "cluster") {
+list2tex.synoptic <- function (x, seperate = TRUE, what = "cluster", constancy = "percent") {
 
 	stopifnot(is.logical(seperate))	
 	WHAT <- c("layer", "cluster")
 	what <- match.arg(what, WHAT, several.ok = FALSE)
 	
-	r <- cbind(escape.tex(tt(x)), ll(x), nc.c.tex(x))
+	r <- cbind(escape.tex(tt(x)), ll(x), nc.c.tex(x, constancy = constancy))
 	r <- apply(r, 1, function (x) paste(paste(x, collapse = " & "), "\\tabularnewline"))
 
 	if (seperate) {
@@ -147,20 +126,21 @@ list2tex.synoptic <- function (x, seperate = TRUE, what = "cluster") {
 }
 
 #	convert list object to tex commands for objects of class monoptic
-list2tex.monoptic <- function (x, seperate, what) {
+list2tex.monoptic <- function (x, seperate, what, constancy = "percent") {
 	
-	r <- cbind(tt.tex(x), ll(x), ct.tex.d(x), round(c(fm(x)), 2) * 100, q.tex(x))
+	r <- cbind(tt.tex(x), ll(x), ct.tex.d(x, constancy = constancy), round(c(fm(x)), 2) * 100, q.tex(x))
 	r <- apply(r, 1, function (x) paste(paste(x, collapse = " & "), "\\tabularnewline"))
 
 	return(r)
 }
 
 #	convert list into species list and warp into tex multicols environment 
-footer <- function (x, columns = 2, abundance) {
+footer <- function (x, columns = 2, abundance, lang = "en", clusters = NULL) {
+	txt <- .text(lang)
 	if (inherits(x, "synoptic")) {
 		if (length(x) > 0) {
 			r <- tb.0(x)
-			r[ ] <- rep(1:ncol(r), each = nrow(r))
+			r[ ] <- rep(.clusters(clusters, ncol(r)), each = nrow(r))
 			r[ ] <- paste(r, ct(x), sep = ":")
 			r[ ct(x) == 0 ] <- ""
 			r <- apply(r, 1, function (x) paste(x[ x != "" ], collapse = ","))
@@ -174,7 +154,7 @@ footer <- function (x, columns = 2, abundance) {
 	
 			r <- c(paste0("\\begin{multicols}{", columns, "}"),
 				"\\footnotesize{",
-				"Species below abundance threshold ", abundance, ": ",
+				paste0(txt$rare, " ", abundance, ": "),
 				r,
 				"}",
 				"\\end{multicols}")
@@ -198,10 +178,10 @@ footer <- function (x, columns = 2, abundance) {
 	
 			r <- c(paste0("\\begin{multicols}{", columns, "}"),
 				"\\footnotesize{",
-				paste0("Private species below abundance threshold ", abundance, ": "),
+				paste0(txt$rare.private, " ", abundance, ": "),
 				r1,
 				". \\newline\\indent",
-				"Remaining species within threshold: ",
+				paste0(txt$rare.remaining, ": "),
 				r2,
 				".",
 				"}",
@@ -212,8 +192,8 @@ footer <- function (x, columns = 2, abundance) {
 	
 			r <- c(paste0("\\begin{multicols}{", columns, "}"),
 				"\\footnotesize{",
-				"Species below abundance threshold ", abundance, ". ",
-				"Private species are marked with !. ",
+				paste0(txt$rare, " ", abundance, ". "),
+				paste0(txt$rare.marked, " "),
 				r,
 				"}",
 				"\\end{multicols}")			
@@ -222,16 +202,19 @@ footer <- function (x, columns = 2, abundance) {
 	return(r)
 }
 
-longtable <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE, what = "layer", abundance = 0, columns = 2) {
+longtable <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = NULL, col.width = NULL, columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE, what = "layer", abundance = 0, columns = 2, lang = "en", clusters = NULL, constancy = "percent", label = "THELABEL") {
 	UseMethod("longtable")
 }
 
-longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE, what = "layer", abundance = 0, columns = 2) {
+longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = NULL, col.width = NULL, columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE, what = "layer", abundance = 0, columns = 2, lang = "en", clusters = NULL, constancy = "percent", label = "THELABEL") {
 	
+	txt <- .text(lang)
 	if (is.null(nc)) nc <- nc(x)
 	if (is.null(nc.n)) nc.n <- nc.n(x)
 	if (is.null(stat.min)) stat.min <- stat.min(x)
 	
+	clusters <- .clusters(clusters, nc)
+
 	#	append a table footer
 	if (missing(y)) {
 		y <- x[ 0 ] # no footer
@@ -247,7 +230,7 @@ longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 		NULL, # \begin{longtable}
 		NULL, # \caption{}
 		c(
-			"\\label{THELABEL}",
+			paste0("\\label{", label, "}"),
 			"\\tabularnewline",
 			"\\toprule"
 		),
@@ -255,7 +238,7 @@ longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 		c(
 			"\\tabularnewline",
 			"\\midrule",
-			"\\endfirsthead\\caption[]{\\em (continued)}",
+			paste0("\\endfirsthead\\caption[]{\\em (", txt$continued, ")}"),
 			"\\tabularnewline",
 			"\\midrule"
 		),
@@ -285,30 +268,37 @@ longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 		NULL # table footer
 		)
 
-	head1 <- paste(sapply(c("Taxon", "Cluster", paste0("\\textbf{", 1:nc, "}")),
-		multicolumn, format = "c"), collapse = "&")
-	head2 <- paste(sapply(c("", "Relevees", paste0("\\textit{", nc.n, "}")),
-		multicolumn, format = "c"), collapse = "&")
-	foot <- paste(sapply(c("", "", paste0("\\textbf{", 1:nc, "}")),
-		multicolumn, format = "c"), collapse = "&")
-			
+	#	column names, the layer column gives the meaning of the head rows
+	cell <- function (first, layer, x) {
+		x <- c(first, minwidth(layer, layer.width, unit), minwidth(x, col.width, unit))
+		paste(sapply(x, multicolumn, format = "c"), collapse = "&")
+	}
+	bold <- paste0("\\textbf{", clusters, "}")
+	head1 <- cell(txt$taxon, txt$cluster, bold)
+	head2 <- cell("", txt$releves, paste0("\\textit{", nc.n, "}"))
+	foot <- cell("", "", bold)
+
 	head <- c(head1, "\\tabularnewline", head2)
-	r[[  2 ]] <- begin.longtable(width = c(taxa.width, layer.width, rep(3.2, nc)),
+	r[[  2 ]] <- begin.longtable(width = c(taxa.width, NA, rep(3.2, nc)), unit = unit,
 								columntype = c("p", "c", rep("X", nc)) )
-	r[[  3 ]] <- caption(stat.min = stat.min, what = "synoptic", nc.n = nc.n, sp = sp, p.method = p.method(x))
+	r[[  3 ]] <- caption(stat.min = stat.min, what = "synoptic", nc.n = nc.n, sp = sp, p.method = p.method(x),
+		stat.method = stat.method(x), p.max = p.max(x), lang = lang)
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot
-	r[[ 11 ]] <- list2tex(x, seperate = seperate, what = what)
-	r[[ 15 ]] <- footer(y, columns = columns, abundance = abundance)
+	r[[ 11 ]] <- list2tex(x, seperate = seperate, what = what, constancy = constancy)
+	r[[ 15 ]] <- footer(y, columns = columns, abundance = abundance, lang = lang, clusters = clusters)
 	
 	return(unlist(r))
 }
 
-longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc, nc.n = NULL, k = NULL, seperate, what, abundance = 0, columns = 2) {
+longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = NULL, col.width = NULL, columntype = "p", unit = "mm", nc, nc.n = NULL, k = NULL, seperate, what, abundance = 0, columns = 2, lang = "en", clusters = NULL, constancy = "percent", label = "THELABEL") {
 
+	txt <- .text(lang)
 	if (is.null(nc.n)) nc.n <- nc.n(x)
 	if (is.null(stat.min)) stat.min <- stat.min(x)
+	#	name of the cluster, defaults to its number
+	if (!is.null(clusters)) k <- .clusters(clusters, 1)
 	if (missing(y)) y <- x[ 0 ]
 
 	r <- list(
@@ -318,7 +308,7 @@ longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 		NULL, # \begin{longtable}
 		NULL, # \caption{}
 		c(
-			"\\label{THELABEL}",
+			paste0("\\label{", label, "}"),
 			"\\tabularnewline",
 			"\\toprule"
 		),
@@ -326,7 +316,7 @@ longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 		c(
 			"\\tabularnewline",
 			"\\midrule",
-			"\\endfirsthead\\caption[]{\\em (continued)}",
+			paste0("\\endfirsthead\\caption[]{\\em (", txt$continued, ")}"),
 			"\\tabularnewline",
 			"\\midrule"
 		),
@@ -356,29 +346,27 @@ longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 		NULL # table footer
 		)
 
-	head <- paste(sapply(c("Taxon", "Layer", "Constancy", "Statistic",
-		"Min", "Lower", "Median", "Upper", "Max"#,
-		#"Typical", boldface taxon
-		#"Statistic"
-		),
-		multicolumn, format = "c"), collapse = "&")
+	head <- c(txt$taxon, minwidth(txt$layer, layer.width, unit),
+		minwidth(c(txt$constancy, txt$statistic, txt$quantiles), col.width, unit))
+	head <- paste(sapply(head, multicolumn, format = "c"), collapse = "&")
 	foot <- "%"
 	
 	#	format quantile columns accoring to coverscale d vs. c columns
 	if (all(qs(x))) {
-		columntypes <- begin.longtable(width = c(taxa.width, layer.width, 3.2, 3.2, rep(col.width, 5)),
+		columntypes <- begin.longtable(width = c(taxa.width, NA, 3.2, 3.2, rep(NA, 5)), unit = unit,
 								columntype = c("p", "c", "X", "d", rep("c", 5)) )
 	} else {
-		columntypes <- begin.longtable(width = c(taxa.width, layer.width, rep(3.2, 7)),
+		columntypes <- begin.longtable(width = c(taxa.width, NA, rep(3.2, 7)), unit = unit,
 								columntype = c("p", "c", "X", rep("d", 6)) )
 	}
 	r[[  2 ]] <- columntypes
-	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n, p.method = p.method(x)) #length(unique(tt(x)))
+	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n, p.method = p.method(x),
+		stat.method = stat.method(x), p.max = p.max(x), pr.min = pr.min(x), lang = lang)
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot
-	r[[ 11 ]] <- list2tex(x)
-	r[[ 15 ]] <- footer(y, columns = columns, abundance = abundance)
+	r[[ 11 ]] <- list2tex(x, constancy = constancy)
+	r[[ 15 ]] <- footer(y, columns = columns, abundance = abundance, lang = lang)
 	
 	return(unlist(r))
 

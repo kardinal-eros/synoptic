@@ -1,7 +1,0 @@
-language: R
-cache: packages
-sudo: required
-r_github_packages:
-  - kardinal-eros/vegsoup/pkg
-  - kardinal-eros/linktaxa
-
