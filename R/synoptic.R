@@ -37,9 +37,10 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE) {
 
 	#	fisher test significance symbols
 	ft.s <- ft
-	ft.s[] <- as.character(cut(as.vector(ft.s),
-		breaks = c(0, 0.001, 0.01, 0.05), labels = c("***", "**", "*")))
-	ft.s[ is.na(ft.s) ] <- ""
+	ft.s[] <- as.character(cut(as.vector(ft),
+		breaks = c(0, 0.001, 0.01, 0.05, 1), labels = c("***", "**", "*", "."),
+		include.lowest = TRUE))
+	ft.s[ is.na(ft) | ft > p.max ] <- "" # only within threshold p.max
 	
 	#	initialize list
 	r <- sapply(1:n, function (x) {

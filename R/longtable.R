@@ -11,7 +11,8 @@ glyphs <- function (x) {
 }
 
 #	latex template with column types
-template2 <- function (paper = "a4paper", color = "lightgray", fontsize = "10pt") {
+template2 <- function (paper = "a4paper", color = "lightgray", fontsize = "10pt", margin = NULL) {
+	if (!is.null(margin)) paper <- paste0(paper, ",margin=", margin)
 	r <- list(
 		c(
 			"\\documentclass[", fontsize, "]{article}",
@@ -217,15 +218,19 @@ footer <- function (x, columns = 2, abundance) {
 	return(r)
 }
 
-longtable <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc = nc(x), nc.n = nc.n(x), k, seperate = TRUE, what = "layer", abundance = 0, columns = 2) {
+longtable <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE, what = "layer", abundance = 0, columns = 2) {
 	UseMethod("longtable")
 }
 
-longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc = nc(x), nc.n = nc.n(x), k, seperate = TRUE, what = "layer", abundance = 0, columns = 2) {
+longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc = NULL, nc.n = NULL, k, seperate = TRUE, what = "layer", abundance = 0, columns = 2) {
+	
+	if (is.null(nc)) nc <- nc(x)
+	if (is.null(nc.n)) nc.n <- nc.n(x)
+	if (is.null(stat.min)) stat.min <- stat.min(x)
 	
 	#	append a table footer
 	if (missing(y)) {
-		y <- NA
+		y <- x[ 0 ] # no footer
 		sp <- length(unique(tt(x)))
 	} else {
 		sp <- length(unique(tt(x))) + length(unique(tt(y)))
@@ -298,6 +303,10 @@ longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 
 longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.width = 10, col.width = 10, columntype = "p", unit = "mm", nc, nc.n = NULL, k = NULL, seperate, what, abundance = 0, columns = 2) {
 
+	if (is.null(nc.n)) nc.n <- nc.n(x)
+	if (is.null(stat.min)) stat.min <- stat.min(x)
+	if (missing(y)) y <- x[ 0 ]
+
 	r <- list(
 		c(
 			"\\setlongtables"
@@ -353,14 +362,14 @@ longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 	
 	#	format quantile columns accoring to coverscale d vs. c columns
 	if (all(qs(x))) {
-		columntypes <- begin.longtable(width = c(taxa.width, layer.width, 3.2, rep(col.width, 5), 3.2),
-								columntype = c("p", "c", "X", rep("c", 5), "d") )
+		columntypes <- begin.longtable(width = c(taxa.width, layer.width, 3.2, 3.2, rep(col.width, 5)),
+								columntype = c("p", "c", "X", "d", rep("c", 5)) )
 	} else {
 		columntypes <- begin.longtable(width = c(taxa.width, layer.width, rep(3.2, 7)),
-								columntype = c("p", "c", "X", rep("d", 5), "d") )
+								columntype = c("p", "c", "X", rep("d", 6)) )
 	}
 	r[[  2 ]] <- columntypes
-	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n(x)) #length(unique(tt(x)))
+	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n) #length(unique(tt(x)))
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot

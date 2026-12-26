@@ -12,6 +12,7 @@ ft.tex <- function (x) {
 cs.tex <- function (x) {
 	r <- cs(x)
 	r[ r == 0 ] <- "."
+	return(r)
 }
 #	latex utility function to prepare constancy values for dcolumns
 cs.tex.d <- function (x, align = "+") {

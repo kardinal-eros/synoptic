@@ -20,14 +20,17 @@ latex2triplet(obj, stat.min = 0.3, p.max = 0.05, paper = c("a4paper", "a4paper",
        file = c("faithful.tex","remaining.tex","monoptic.tex"),
        path = tempdir(), suffix = NULL)
 
-template2(paper = "a4paper", color = "lightgray", fontsize = "10pt")
+template2(paper = "a4paper", color = "lightgray", fontsize = "10pt",
+          margin = NULL)
 }
 \arguments{
   \item{obj}{
 \code{synoptic} object.
 }
   \item{file}{
-\code{character}. A file name with extension.
+\code{character}. A file name with extension. For \code{latex2triplet} a vector
+of length three, giving the names for faithful species, remaining species and
+the monoptic tables.
 }
   \item{faithful}{
 \code{logical}. If \code{TRUE} subset only faithful species.
@@ -62,6 +65,10 @@ See also \code{unit}.
 \code{character}. Color definition for LaTex packages \emph{xcolor}
 and \emph{colortbl}.
 }
+  \item{margin}{
+\code{character}. Page margins including unit, e.g. \code{"15mm"}. The default
+\code{NULL} uses the margins of LaTex package \emph{geometry}.
+}
   \item{path}{
 \code{character}. File path.
 }
@@ -90,7 +97,13 @@ named according to argument \code{file} and can be expanded with argument
 \code{suffix} if the default file names are acceptable. In any case, the 
 function asks for an argument \code{path} to which files are written. 
 Parameters \code{paper} are applied according to the types of output indicated 
-by argument \code{file}.
+by argument \code{file}. If there are no faithful, or no remaining species, the 
+respective file is not written and a warning is raised.
+
+For objects of class \code{'monoptic'} the abundance threshold is estimated for 
+each partition as 10 percent of plots if argument \code{abundance} is missing. 
+All species are shown if none exceeds the threshold, e.g. in partitions with a
+single plot.
 }
 \value{
 In case of \code{template} a list of characters, other wise a file written

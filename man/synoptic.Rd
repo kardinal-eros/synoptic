@@ -29,6 +29,8 @@ synoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE)
 
 \details{
 The function processes an object of class \verb{VegsoupPartitionFidelity} and returns an object of class \verb{synoptic} containing all necessary information for the generation of synoptic vegetation tables.
+
+Significance symbols of the fisher test are given for values not exceeding \code{p.max}: \verb{***} (p <= 0.001), \verb{**} (p <= 0.01), \verb{*} (p <= 0.05) and \verb{.} (p > 0.05).
 }
 
 \value{
