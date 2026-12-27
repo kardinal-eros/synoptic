@@ -1,6 +1,8 @@
 ---
 title: "Synoptic tables with synoptic"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{Synoptic tables with synoptic}
   %\VignetteEngine{knitr::rmarkdown}
@@ -11,90 +13,279 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-The package builds synoptic tables from partitions of vegetation plots
-computed with package *vegsoup*. This vignette goes from a data set to
-finished tables.
+A synoptic table summarizes a classification of vegetation plots. Species are
+in rows, clusters in columns, and the cells tell how often a species occurs in
+a cluster and how strongly it is bound to it. Package *synoptic* builds such
+tables from partitions computed with package *vegsoup*. This vignette goes from
+a data set to finished tables in R and LaTeX:
 
-## From plots to a synoptic object
+| Step | Function | Package |
+|:-----|:---------|:--------|
+| classify plots | `VegsoupPartition()` | vegsoup |
+| compute fidelity of species to clusters | `fidelity()` | vegsoup |
+| one table for all clusters | `synoptic()` | synoptic |
+| one table for each cluster | `monoptic()` | synoptic |
+| continue in R or a spreadsheet | `as.data.frame()` | synoptic |
+| typeset | `latex2()`, `latex2triplet()` | synoptic |
 
-We classify the plots of data set `windsfeld` into three clusters and compute
-fidelity values, here the default measure of `fidelity()`.
+## Classify plots
+
+Data set `windsfeld` holds plots of wind exposed alpine vegetation on
+calcareous and siliceous bedrock. Objects saved with an older version of
+*vegsoup*, such as this one, have to pass `updateVegsoup()` first.
 
 ```{r, message = FALSE}
 library(vegsoup)
 library(synoptic)
 
 data(windsfeld)
-obj <- VegsoupPartition(updateVegsoup(windsfeld), k = 3)
-obj <- fidelity(obj, verbose = FALSE)
+veg <- updateVegsoup(windsfeld)
+part <- VegsoupPartition(veg, k = 3)
+partitions(part)
+```
 
-x <- synoptic(obj)
+There is one large cluster and two small ones. We will name them once we know
+their species.
+
+A classification obtained elsewhere can be used as well. Argument `clustering`
+takes a vector with one value for each plot, or the name of a column in the
+sites data. [Below](#groups-given-in-advance) is an example.
+
+## Compute fidelity
+
+```{r}
+fid <- fidelity(part, verbose = FALSE)
+```
+
+The default measure is `"r.g"`, the phi coefficient with groups equalized in
+size. It ranges from -1 to 1. Positive values mean that a species is
+concentrated in a cluster, negative values mean that it avoids the cluster.
+Equalizing matters here, because the clusters differ much in size. For other
+measures see argument `method` in `?fidelity`.
+
+## Build the synoptic object
+
+```{r}
+x <- synoptic(fid)
 summary(x)
 ```
 
-A species is *faithful* if, in the same cluster, its fidelity value reaches
-`stat.min` and the p-value of Fisher's exact test does not exceed `p.max`.
+Species are counted for each layer they occur in. The same species in shrub and
+herb layer gives two rows.
 
-## Multiple testing
+A species is *faithful* if both conditions hold in the same cluster:
+
+- its fidelity value reaches `stat.min`, by default 0.4,
+- the p-value of Fisher's exact test does not exceed `p.max`, by default 0.05.
+
+The test is one-sided and asks if the species is more frequent in the cluster
+than expected by chance. The first condition is about the strength of the
+relation, the second guards against species with too few records.
+
+### Choose thresholds
+
+There is no universal value for `stat.min`. A higher value gives a shorter list
+of more exclusive species:
+
+```{r}
+stat.min <- c(0.3, 0.4, 0.5, 0.6)
+sapply(setNames(stat.min, stat.min), function (i) sum(d(synoptic(fid, stat.min = i))))
+```
+
+Function `d()` returns `TRUE` for faithful species. Fidelity measures differ in
+scale, so a threshold chosen for one measure does not carry over to another:
+
+```{r}
+sapply(c("r.g", "r", "IndVal.g"), function (i) {
+	sum(d(synoptic(fidelity(part, method = i, verbose = FALSE))))
+})
+```
+
+### Adjust for multiple testing
 
 Each species is tested against each cluster, which adds up to many tests. With
 a threshold of 0.05 some species will appear significant by chance. Argument
 `p.adjust` takes any method of `p.adjust()`:
 
 ```{r}
-x.bh <- synoptic(obj, p.adjust = "BH")
+x.bh <- synoptic(fid, p.adjust = "BH")
 c(none = sum(d(x)), BH = sum(d(x.bh)))
 ```
 
-Note that the clusters were derived from the same species data. P-values
-therefore describe how well a species characterizes a cluster, they are not a
-test of the classification itself.
+We use the adjusted version from here on. Note that the clusters were derived
+from the same species data. P-values therefore describe how well a species
+characterizes a cluster, they are not a test of the classification itself.
 
-## Tables in R
+## Read the table
 
-`as.data.frame()` returns one row for each species:
+Objects can be subset like a list and there are functions to sort them.
+`fm.ll.fq()` sorts by the cluster with the highest fidelity, then by layer and
+frequency. `cs.ft()` returns constancy, the percentage of plots in which a
+species occurs, along with the symbols of the Fisher test:
 
 ```{r}
-tab <- as.data.frame(x.bh)
-tab <- tab[tab$faithful, c("taxon", "layer", "constancy.1", "constancy.2", "constancy.3")]
-knitr::kable(tab, row.names = FALSE)
+faithful <- fm.ll.fq(x.bh[d(x.bh)])
+
+tab <- data.frame(tt(faithful), ll(faithful), cs.ft(faithful))
+names(tab) <- c("Taxon", "Layer", paste0(1:3, " (n = ", nc.n(faithful), ")"))
+knitr::kable(tab, row.names = FALSE, align = "llrrr")
 ```
 
-With `long = TRUE` there is one row for each species and cluster. Use
-`write.csv()` to continue in a spreadsheet.
+The third cluster is a heath with *Loiseleuria procumbens*, *Oreochloa disticha*
+and *Vaccinium* species, typical of acid soils. The second is a grassland with
+*Carex firma* on calcareous bedrock. The first cluster holds two thirds of all
+plots but has only three faithful species, and none of them occurs in more than
+half of its plots. It is a mixture of several vegetation types and a candidate
+for a further division.
 
-Constancy classes are available from `cs.class()`:
+Remember to check constancy along with fidelity. *Arctostaphylos alpinus* is
+faithful to the third cluster because it is missing elsewhere, but it occurs in
+only a quarter of the plots there.
+
+Constancy classes from I to V, in steps of 20 percent, are available from
+`cs.class()`:
 
 ```{r}
-head(cs.class(x))
+head(cs.class(faithful))
+```
+
+More functions extract single components, for example `fm()` fidelity values,
+`ct()` numbers of occurrences and `fq()` total frequencies. See
+`help(package = "synoptic")` for all of them.
+
+## Export to a data frame
+
+`as.data.frame()` returns one row for each species and one column for each
+cluster and value:
+
+```{r}
+wide <- as.data.frame(x.bh)
+names(wide)
+```
+
+With `long = TRUE` there is one row for each species and cluster. This form
+adds quantiles of cover, and it is handy for filtering and plotting:
+
+```{r}
+long <- as.data.frame(x.bh, long = TRUE)
+subset(long, faithful & cluster == 2,
+	select = c(taxon, constancy, fidelity, p.value, q0.5))
+```
+
+Use `write.csv()` to continue in a spreadsheet:
+
+```{r, eval = FALSE}
+write.csv(wide, "synoptic.csv", row.names = FALSE)
 ```
 
 ## One table for each cluster
 
 `monoptic()` splits the table by cluster and retains the species that occur in
-it. *Private* species occur in a single cluster only. Many of them are single
+it. It takes the same arguments as `synoptic()`. The result is a list with one
+element for each cluster:
+
+```{r}
+m <- monoptic(fid, p.adjust = "BH")
+m[[2]]
+```
+
+*Private* species occur in a single cluster only. Many of them are single
 records, `pr.min` sets a minimum number of occurrences:
 
 ```{r}
-m1 <- as.data.frame(monoptic(obj))
-m3 <- as.data.frame(monoptic(obj, pr.min = 3))
-rbind(pr.min.1 = tapply(m1$private, m1$cluster, sum),
-      pr.min.3 = tapply(m3$private, m3$cluster, sum))
+private <- function (pr.min) {
+	r <- as.data.frame(monoptic(fid, pr.min = pr.min))
+	tapply(r$private, r$cluster, sum)
+}
+rbind("pr.min = 1" = private(1), "pr.min = 3" = private(3))
 ```
 
-## LaTeX
+The first cluster has by far the most private species, but it also has the most
+plots. Keep cluster sizes in mind when comparing these numbers.
 
-`latex2()` writes a complete LaTeX document. Captions name the fidelity measure
-and all thresholds. Clusters can be named, constancy can be given in classes,
-and text is available in English and German:
+## Typeset with LaTeX
+
+`latex2()` writes a complete LaTeX document. By default it holds the faithful
+species, `faithful = FALSE` gives the remaining ones. Now that we know the
+clusters we can name them:
 
 ```{r}
-file <- tempfile(fileext = ".tex")
-latex2(x.bh, file = file, lang = "de", constancy = "class",
-       clusters = c("Typ A", "Typ B", "Typ C"))
-grep("caption{", readLines(file), value = TRUE, fixed = TRUE)
+file <- file.path(tempdir(), "windsfeld.tex")
+latex2(x.bh, file = file, paper = "a4paper", constancy = "class",
+	clusters = c("Mixed", "Firmetum", "Heath"))
 ```
 
-`latex2triplet()` writes three files at once: faithful species, remaining
-species, and the tables for each cluster. It takes the same arguments. Run
-`pdflatex` about three times until the column widths are settled.
+Run `pdflatex` about three times until the column widths are settled. The
+result looks like this:
+
+<!-- latex-table.png is a static file, because building the vignette should not
+require LaTeX. To update it, typeset windsfeld.tex from the chunk above and run:
+pdftoppm -r 130 -png -singlefile windsfeld.pdf latex-table
+mogrify -gravity south -chop 0x350 -trim +repage -bordercolor white -border 10 +dither -colors 32 latex-table.png -->
+
+```{r, echo = FALSE, out.width = "100%", fig.alt = "LaTeX table of 15 faithful species in three clusters, blocks of species are shaded in the cluster they belong to"}
+knitr::include_graphics("latex-table.png")
+```
+
+Shaded cells mark a significant Fisher test, with symbols given as superscript.
+The subscript is the fidelity value multiplied by 100. It is also printed for
+species that occur in more than half of the plots of a cluster. The caption
+names the fidelity measure and all thresholds.
+
+Useful arguments are:
+
+- `lang = "de"` for captions and column names in German,
+- `constancy = "class"` for classes instead of percentages,
+- `abundance` to move rare species from the table to a compact footer, for
+  example `abundance = 3` for species with up to three occurrences,
+- `taxa.width`, `paper` and `fontsize` to fit the table to the page,
+- `label` for references in LaTeX.
+
+Given a `monoptic` object `latex2()` writes one table for each cluster, with the
+number of occurrences and the quantiles of cover. Species faithful to the
+cluster are in bold, those with an exclamation mark are private. If `abundance`
+is missing, species in up to 10 percent of the plots go to the footer.
+
+### All tables at once
+
+`latex2triplet()` starts from the result of `fidelity()` and writes three files:
+faithful species, remaining species, and the tables for each cluster. It passes
+further arguments to `latex2()`:
+
+```{r, message = FALSE}
+path <- file.path(tempdir(), "tables")
+dir.create(path)
+latex2triplet(fid, path = path, p.adjust = "BH", pr.min = 3, lang = "de",
+	clusters = c("Gemischt", "Firmetum", "Heide"))
+dir(path)
+```
+
+## Groups given in advance
+
+Groups need not come from a classification. Here we compare plots by the time
+of snowmelt as noted in the field, and leave out plots without that
+information:
+
+```{r}
+snow <- veg[which(sites(veg)$snowmelt %in% c("early", "intermediate", "late")), ]
+part.snow <- VegsoupPartition(snow, clustering = "snowmelt")
+table(sites(part.snow)$snowmelt, partitioning(part.snow))
+```
+
+Clusters are numbered in alphabetical order of the groups. The remaining steps
+are the same:
+
+```{r}
+x.snow <- synoptic(fidelity(part.snow, verbose = FALSE))
+faithful <- fm.ll.fq(x.snow[d(x.snow)])
+
+tab <- data.frame(tt(faithful), cs.ft(faithful))
+names(tab) <- c("Taxon", "early", "intermediate", "late")
+knitr::kable(tab, row.names = FALSE, align = "lrrr")
+```
+
+The groups were not derived from the species data, so in this case the p-values
+do test the relation between species and groups. Only `r sum(d(x.snow))` species
+are faithful, even without adjustment, and all of them to plots with
+intermediate snowmelt. Do not compare this number with the 24 species found for
+the classification, which was made to separate the species.
