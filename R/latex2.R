@@ -19,10 +19,12 @@ latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 	rr <- obj[ fq(obj) > abundance & !d(obj) ]
 	
 	if (faithful & length(rd) == 0) {
-		stop("not a single diagnostic species, try to decrease stat.min or increase p.max")
+		stop("not a single diagnostic species, try to ",
+			if (criterion(obj) == "fidelity") "decrease stat.min or ", "increase p.max")
 	}
 	if (!faithful & length(rr) == 0) {
-		stop("no remaining species, try to increase stat.min or decrease p.max or abundance")
+		stop("no remaining species, try to ",
+			if (criterion(obj) == "fidelity") "increase stat.min or ", "decrease p.max or abundance")
 	}
 	
 	#	order
@@ -113,7 +115,7 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 }
 
 #	latex standard triplet
-latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, ...) {
+latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential"), plot.size = c("plsx", "plsy"), ...) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	stopifnot(length(file) == 3)
 	
@@ -124,8 +126,9 @@ latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper
 	#if (length(paper) == 3) {		
 	#}
 	
+	criterion <- match.arg(criterion)
 	file <- file.path(path, paste0(suffix, file))
-	x <- synoptic(obj, stat.min = stat.min, p.max = p.max, p.adjust = p.adjust, pr.min = pr.min)
+	x <- synoptic(obj, stat.min = stat.min, p.max = p.max, p.adjust = p.adjust, pr.min = pr.min, criterion = criterion, plot.size = plot.size)
 	
 	if (any(d(x))) {
 		latex2(x,
@@ -147,7 +150,7 @@ latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper
 		warning("no remaining species, skip file ", file[ 2 ], call. = FALSE)
 	}
 
-	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE, p.adjust = p.adjust, pr.min = pr.min),
+	latex2(monoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = TRUE, p.adjust = p.adjust, pr.min = pr.min, criterion = criterion, plot.size = plot.size),
 	file = file[ 3 ],
 	faithful = FALSE,
 	taxa.width = taxa.width[ 3 ],

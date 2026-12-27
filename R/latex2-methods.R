@@ -64,7 +64,7 @@ nc.c.tex <- function (x, command = "\\cc", constancy = "percent") {
 	r <- tb.0(x)
 	ri <- cs.tex.d(x, constancy = constancy)
 	r[] <- paste0(ri, ft.fm.tex(x))
-	ij <- ft.c(x)
+	ij <- .blocks(x)
 	for (i in 1:length(ij)) {
 		if ( !any(is.na(ij[[ i ]])) ) { # NA if fisher test is not sig.
 			ri <- r[ i, ij[[ i ]] ]

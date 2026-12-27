@@ -74,7 +74,7 @@ minwidth <- function (text, width = NULL, unit = "mm") {
 }
 
 #	construct caption markup
-caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL, p.method = "none", stat.method = NULL, p.max = NULL, pr.min = 1, lang = "en") {
+caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL, p.method = "none", stat.method = NULL, p.max = NULL, pr.min = 1, lang = "en", criterion = "fidelity", nc.ps = NA, nc.rn = NA) {
 	what <- match.arg(what)
 	txt <- .text(lang)
 
@@ -84,18 +84,30 @@ caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = N
 		r <- sprintf(txt$monoptic, k, nc.n, sp)
 	}
 	if (!is.null(stat.method)) r <- c(r, sprintf(txt$stat.method, escape.tex(stat.method)))
-	r <- c(r, sprintf(txt$stat.min, format(stat.min * 100)))
+	if (criterion == "fidelity") {
+		r <- c(r, sprintf(txt$stat.min, format(stat.min * 100)))
+	} else {
+		r <- c(r, txt$criterion[[ criterion ]])
+	}
 	if (!is.null(p.max)) r <- c(r, sprintf(txt$p.max, format(p.max)))
 	if (p.method != "none") r <- c(r, sprintf(txt$p.method, p.method))
 	if (what == "synoptic") {
 		r <- c(r, sprintf(txt$total, sum(nc.n), sp))
+		if (any(!is.na(nc.ps))) r <- c(r, txt$size.head)
+		if (any(!is.na(nc.rn))) r <- c(r, txt$richness.head)
 	} else {
+		if (!is.na(nc.ps)) r <- c(r, sprintf(txt$size.caption, .size(nc.ps)))
+		if (!is.na(nc.rn)) r <- c(r, sprintf(txt$richness.caption, .richness(nc.rn)))
 		r <- c(r, txt$legend, if (pr.min > 1) sprintf(txt$private.min, pr.min) else txt$private)
 	}
 
 	r <- paste0("\\caption{", paste(r, collapse = " "), "}")
 	return(r)
 }
+
+#	format plot size and species richness, a dot if not available
+.size <- function (x) ifelse(is.na(x), ".", sapply(x, format, digits = 3, scientific = FALSE))
+.richness <- function (x) ifelse(is.na(x), ".", sprintf("%.1f", x))
 
 #	create generic
 list2tex <- function (x, seperate, what, constancy = "percent") {
@@ -279,10 +291,16 @@ longtable.synoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 	foot <- cell("", "", bold)
 
 	head <- c(head1, "\\tabularnewline", head2)
+	#	only if known for at least one cluster
+	ps <- nc.ps(x)
+	rn <- nc.rn(x)
+	if (any(!is.na(ps))) head <- c(head, "\\tabularnewline", cell("", txt$size, .size(ps)))
+	if (any(!is.na(rn))) head <- c(head, "\\tabularnewline", cell("", txt$richness, .richness(rn)))
 	r[[  2 ]] <- begin.longtable(width = c(taxa.width, NA, rep(3.2, nc)), unit = unit,
 								columntype = c("p", "c", rep("X", nc)) )
 	r[[  3 ]] <- caption(stat.min = stat.min, what = "synoptic", nc.n = nc.n, sp = sp, p.method = p.method(x),
-		stat.method = stat.method(x), p.max = p.max(x), lang = lang)
+		stat.method = stat.method(x), p.max = p.max(x), lang = lang,
+		criterion = criterion(x), nc.ps = ps, nc.rn = rn)
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot
@@ -361,7 +379,8 @@ longtable.monoptic <- function (x, y, stat.min = NULL, taxa.width = 70, layer.wi
 	}
 	r[[  2 ]] <- columntypes
 	r[[  3 ]] <- caption(stat.min = stat.min, what = "monoptic", k = k, sp = length(unique(c(tt(x), tt(y)))), nc.n = nc.n, p.method = p.method(x),
-		stat.method = stat.method(x), p.max = p.max(x), pr.min = pr.min(x), lang = lang)
+		stat.method = stat.method(x), p.max = p.max(x), pr.min = pr.min(x), lang = lang,
+		criterion = criterion(x), nc.ps = nc.ps(x), nc.rn = nc.rn(x))
 	r[[  5 ]] <- head
 	r[[  7 ]] <- head
 	r[[  9 ]] <- foot

@@ -1,8 +1,8 @@
 Package: synoptic
 Type: Package
 Title: Synoptic Tables for Vegsoup Objects
-Version: 0.1-8
-Date: 2026-12-26
+Version: 0.1-9
+Date: 2026-12-27
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 					 email = "kardinal.eros@gmail.com"))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
@@ -24,6 +24,7 @@ Collate: extract.R
          order.R
          synoptic-methods.R
          synoptic.R
+         sufficient.R
          monoptic.R
          monoptic-methods.R
          as.data.frame.R

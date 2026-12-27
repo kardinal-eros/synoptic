@@ -30,6 +30,26 @@
 .p.adjust <- function (x) if (is.null(x$p.adjust)) "none" else x$p.adjust # objects prior to 0.1-7
 .pr.min   <- function (x) if (is.null(x$pr.min)) 1 else x$pr.min # objects prior to 0.1-8
 .nc.n     <- function (x) x$nc.n
+#	objects prior to 0.1-9 know nothing about plots
+.nc.ps    <- function (x) if (is.null(x$nc.ps)) rep(NA_real_, length(x$ct)) else x$nc.ps
+.nc.rn    <- function (x) if (is.null(x$nc.rn)) rep(NA_real_, length(x$ct)) else x$nc.rn
+.criterion <- function (x) if (is.null(x$criterion)) "fidelity" else x$criterion
+#	clusters a species is faithful to, according to the criterion
+.di <- function (x) {
+	switch(.criterion(x),
+		fidelity = x$fm.t & x$ft.t,
+		character = x$sp.c,
+		differential = x$sp.d)
+}
+#	clusters a species is assigned to in tables: those it is faithful to,
+#	otherwise, and with criterion fidelity, those with sig. fisher test
+.blocks <- function (x) {
+	r <- ft.c(x)
+	if (criterion(x) == "fidelity") return(r)
+	i <- d(x)
+	r[ i ] <- lapply(unclass(x)[ i ], function (x) which(.di(x)))
+	return(r)
+}
 
 #	exported functions
 #	works for synoptic and monoptic objects
@@ -84,6 +104,15 @@ p.method <- function (x) .p.adjust(.first(x))
 
 # minimum number of occurrences for private species
 pr.min <- function (x) .pr.min(.first(x))
+
+# criterion for faithful species
+criterion <- function (x) .criterion(.first(x))
+
+# median plot size for each cluster, NA if not available
+nc.ps <- function (x) .nc.ps(x[[ 1 ]])
+
+# mean species richness of plots for each cluster
+nc.rn <- function (x) .nc.rn(x[[ 1 ]])
 
 # name of fidelity measure, NULL for objects prior to 0.1-8
 stat.method <- function (x) .first(x)$stat.method
@@ -161,7 +190,25 @@ tt     <- function (x) as.vector(sapply(x, .tt) )
 d      <- function (x) as.vector(sapply(x, .d) )
 
 #	logical vector, TRUE if faithful species in a particular partition (class monoptic)
-dc <- function (x) c(fm(x)) >= stat.min(x)
+dc <- function (x) {
+		if (criterion(x) == "fidelity") return(c(fm(x)) >= stat.min(x))
+		return(as.vector(sapply(x, .di)))
+}
+
+#	logical matrix of character species
+sp.c   <- function (x) .sp(x, "sp.c")
+
+#	logical matrix of differential species
+sp.d   <- function (x) .sp(x, "sp.d")
+
+.sp <- function (x, name) {
+		if (is.null(x[[ 1 ]][[ name ]])) {
+			stop("object was created with an older version of synoptic, please create it again", call. = FALSE)
+		}
+		r <- matrix(unlist(lapply(x, "[[", name)), ncol = nc(x), byrow = TRUE)
+		rownames(r) <- names(x)
+		return(r)
+}
 
 #	fisher test within p.max
 ft.t   <- function (x) as.vector(sapply(x, .ft.t) )

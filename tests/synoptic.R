@@ -141,3 +141,78 @@ p <- tempfile()
 dir.create(p)
 latex2triplet(obj, path = p, lang = "de", pr.min = 2)
 for (i in dir(p, full.names = TRUE)) stopifnot(has(readLines(i), "[ngerman]"))
+
+###	constancy criterion
+xc <- synoptic(obj, criterion = "character")
+xd <- synoptic(obj, criterion = "differential")
+stopifnot(criterion(x0) == "fidelity", criterion(xc) == "character")
+stopifnot(inherits(try(synoptic(obj, criterion = "foo"), silent = TRUE), "try-error"))
+
+#	compare with a plain implementation
+n <- nc.n(x0)
+p <- ct(x0) / rep(n, each = length(x0)) * 100
+sig <- FisherTest(obj) <= 0.05
+for (i in 1:3) {
+	o <- pmax(p[ , -i ][ , 1 ], p[ , -i ][ , 2 ])
+	a <- p[ , i ] > 0 & round(p[ , i ] - 2 * o, 6) >= 0 & sig[ , i ]
+	stopifnot(all(sp.c(x0)[ , i ] == a))
+	stopifnot(all(sp.d(x0)[ , i ] == (a & round(p[ , i ] - o, 6) >= 10 & round(o, 6) <= 20)))
+}
+stopifnot(identical(d(xc), unname(rowSums(sp.c(x0)) > 0)), identical(d(xd), unname(rowSums(sp.d(x0)) > 0)))
+stopifnot(any(d(xd)), sum(d(xd)) < sum(d(xc)))
+
+#	thresholds are inclusive: twice, 10 points more, 20 percent elsewhere
+ratio <- synoptic:::.ratio
+stopifnot(identical(ratio(cbind(2, 1), c(3, 3))[ 1, ], c(TRUE, FALSE)))
+stopifnot(identical(ratio(cbind(2, 1), c(6, 6))[ 1, ], c(TRUE, FALSE)))
+stopifnot(ratio(cbind(4, 2), c(10, 10), strict = TRUE)[ 1 ], ratio(cbind(2, 1), c(10, 10), strict = TRUE)[ 1 ])
+stopifnot(!ratio(cbind(6, 3), c(10, 10), strict = TRUE)[ 1 ], !ratio(cbind(9, 4), c(100, 100), strict = TRUE)[ 1 ])
+stopifnot(!any(ratio(cbind(0, 0), c(3, 3))), !any(ratio(cbind(3), 3)))
+
+l <- as.data.frame(xc, long = TRUE)
+stopifnot(identical(l$faithful, l$character), sum(l$differential) == sum(sp.d(x0)))
+stopifnot(identical(as.data.frame(x0)$character.2, unname(sp.c(x0)[ , 2 ])))
+
+mc <- monoptic(obj, criterion = "character")
+for (i in 1:3) stopifnot(identical(tt(mc[[ i ]])[ dc(mc[[ i ]]) ], tt(xc)[ sp.c(xc)[ , i ] ]))
+
+#	only the cluster a species is faithful to is shaded
+r <- tex(xc)
+stopifnot(has(cap(r), "Character species have"), !has(cap(r), "Statistics threshold"))
+stopifnot(sum(lengths(regmatches(r, gregexpr("\\cc ", r, fixed = TRUE)))) == sum(d(xc)))
+stopifnot(has(cap(tex(xd, lang = "de")), "Trennarten sind"), has(cap(tex(mc, abundance = 1)), "Character species have"))
+invisible(tex(xc, faithful = FALSE))
+
+###	plot size and species richness
+part <- partitioning(obj)
+stopifnot(all.equal(nc.rn(x0), as.vector(tapply(richness(obj, "sample")[ names(part) ], part, mean))))
+s <- sites(obj)
+stopifnot(all.equal(nc.ps(x0), as.vector(tapply((s$plsx * s$plsy), part[ rownames(s) ], median))))
+stopifnot(all.equal(nc.ps(synoptic(obj, plot.size = "plsx")), as.vector(tapply(s$plsx, part[ rownames(s) ], median))))
+stopifnot(all(is.na(nc.ps(synoptic(obj, plot.size = NULL)))))
+stopifnot(inherits(try(synoptic(obj, plot.size = "foo"), silent = TRUE), "try-error"))
+r <- tex(x0)
+stopifnot(has(r, "Plot size"), has(r, sprintf("%.1f", nc.rn(x0)[ 1 ])))
+r <- tex(synoptic(obj, plot.size = NULL))
+stopifnot(!has(r, "Plot size"), has(r, "{Species}"))
+stopifnot(has(cap(tex(m0, abundance = 1, lang = "de")), "Mittlere Artenzahl"))
+
+###	sufficiently characterised
+s <- sufficient(x0)
+stopifnot(all(s$character >= s$differential), !any(s$central), all(s$sufficient == (s$cs.sum >= 100 & s$cs.max >= 20)))
+#	each threshold can fail, only a single failing cluster is central
+i <- which.min(s$cs.sum)
+s1 <- sufficient(x0, sum.min = min(s$cs.sum) + 1)
+stopifnot(!s1$sufficient[ i ], identical(which(s1$central), i))
+stopifnot(!any(sufficient(x0, sum.min = Inf)$central), !any(sufficient(x0, cs.min = 101)$sufficient))
+#	clusters without character species
+s0 <- sufficient(x0[ rowSums(sp.c(x0)) == 0 ])
+stopifnot(all(s0$cs.sum == 0), all(s0$cs.max == 0), !any(s0$sufficient))
+
+###	objects created before 0.1-9
+old <- x0
+class(old) <- NULL
+old <- lapply(old, function (x) x[ !names(x) %in% c("sp.c", "sp.d", "nc.ps", "nc.rn", "criterion") ])
+class(old) <- "synoptic"
+stopifnot(identical(d(old), d(x0)), criterion(old) == "fidelity", !has(tex(old), "Plot size"))
+stopifnot(inherits(try(sufficient(old), silent = TRUE), "try-error"))

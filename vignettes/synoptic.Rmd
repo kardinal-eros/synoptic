@@ -26,6 +26,7 @@ a data set to finished tables in R and LaTeX:
 | one table for all clusters | `synoptic()` | synoptic |
 | one table for each cluster | `monoptic()` | synoptic |
 | continue in R or a spreadsheet | `as.data.frame()` | synoptic |
+| check character species of clusters | `sufficient()` | synoptic |
 | typeset | `latex2()`, `latex2triplet()` | synoptic |
 
 ## Classify plots
@@ -115,6 +116,44 @@ c(none = sum(d(x)), BH = sum(d(x.bh)))
 We use the adjusted version from here on. Note that the clusters were derived
 from the same species data. P-values therefore describe how well a species
 characterizes a cluster, they are not a test of the classification itself.
+
+### Compare constancy instead
+
+Argument `criterion` offers two rules without a fidelity measure, taken from
+Dengler, Berg & Jansen (2005, *Annali di Botanica* 5: 49--66):
+
+- `"character"`: the constancy is at least twice as high as in any other cluster,
+- `"differential"`: it is also at least 10 percentage points higher than in any
+  other cluster, where it does not exceed 20 percent.
+
+Fisher's test still has to be significant. The number of species found:
+
+```{r}
+criterion <- c("fidelity", "character", "differential")
+sapply(setNames(criterion, criterion), function (i) {
+	sum(d(synoptic(fid, p.adjust = "BH", criterion = i)))
+})
+```
+
+The rules look at the runner-up, not at the average of the other clusters.
+*Dryas octopetala* reaches 92 percent in the second cluster, but also 53
+percent in the third. It has a high fidelity value, but is no character
+species.
+
+### Are the clusters characterised?
+
+`sufficient()` checks if the constancy of all character species of a cluster
+sums up to 100 percent, and if at least one of them reaches 20 percent:
+
+```{r}
+sufficient(x.bh)
+```
+
+The first cluster just misses the sum. A single cluster that fails is marked as
+`central`. It may be the central unit of a higher one, provided that all clusters
+belong to it. That is not the case here, the cluster is simply heterogeneous, as
+we will see below. The result also depends on the p-values: without adjustment
+all three clusters pass.
 
 ## Read the table
 
@@ -230,7 +269,9 @@ knitr::include_graphics("latex-table.png")
 Shaded cells mark a significant Fisher test, with symbols given as superscript.
 The subscript is the fidelity value multiplied by 100. It is also printed for
 species that occur in more than half of the plots of a cluster. The caption
-names the fidelity measure and all thresholds.
+names the fidelity measure and all thresholds. The head gives the number of
+plots, their median size and the mean number of species per plot. Plot size is
+taken from the sites data, see argument `plot.size` of `synoptic()`.
 
 Useful arguments are:
 
