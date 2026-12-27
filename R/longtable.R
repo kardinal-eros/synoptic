@@ -27,6 +27,7 @@ template2 <- function (paper = "a4paper", color = "lightgray", fontsize = "10pt"
 			paste0("\\newcommand{\\cc}{\\cellcolor{", color, "}}"),
 			"\\newcolumntype{P}[1]{>{\\raggedright\\arraybackslash}p{#1}}",
 			"\\newcolumntype{X}[1]{D{+}{\\,}{#1}}",# to align super- and subscripts
+			"\\DeclareMathAlphabet{\\mathbfit}{T1}{cmr}{bx}{it}", # bold italic numbers
 			"\\newcolumntype{d}[1]{D{.}{.}{#1}}",  # traditional dcolumns			
 			"",
 			"\\begin{document}"
@@ -88,6 +89,8 @@ caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = N
 		r <- c(r, sprintf(txt$stat.min, format(stat.min * 100)))
 	} else {
 		r <- c(r, txt$criterion[[ criterion ]])
+		#	typeface of constancy values
+		if (criterion == "tsiripidis" & what == "synoptic") r <- c(r, txt$typeface)
 	}
 	if (!is.null(p.max)) r <- c(r, sprintf(txt$p.max, format(p.max)))
 	if (p.method != "none") r <- c(r, sprintf(txt$p.method, p.method))
@@ -98,7 +101,7 @@ caption <- function (stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = N
 	} else {
 		if (!is.na(nc.ps)) r <- c(r, sprintf(txt$size.caption, .size(nc.ps)))
 		if (!is.na(nc.rn)) r <- c(r, sprintf(txt$richness.caption, .richness(nc.rn)))
-		r <- c(r, txt$legend, if (pr.min > 1) sprintf(txt$private.min, pr.min) else txt$private)
+		r <- c(r, if (criterion == "tsiripidis") txt$legend.tsiripidis else txt$legend, if (pr.min > 1) sprintf(txt$private.min, pr.min) else txt$private)
 	}
 
 	r <- paste0("\\caption{", paste(r, collapse = " "), "}")
@@ -126,7 +129,7 @@ list2tex.synoptic <- function (x, seperate = TRUE, what = "cluster", constancy =
 
 	if (seperate) {
 		if (what == "layer") n <- rle(ll.o(x))
-		if (what == "cluster" & ft.any(x)) {
+		if (what == "cluster" & any(.grouped(x))) {
 			n <- rle(ft.nc.c(x))
 			i1 <- cumsum(n$lengths)[ -length(n$values) ] # omit last
 			i2 <- sort(c(i1, 1:length(x)))

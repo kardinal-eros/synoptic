@@ -10,6 +10,7 @@
 \alias{criterion}
 \alias{sp.c}
 \alias{sp.d}
+\alias{sp.t}
 \alias{stat.min}
 \alias{p.max}
 \alias{p.method}
@@ -80,6 +81,7 @@ d(x)
 dc(x)
 sp.c(x)
 sp.d(x)
+sp.t(x)
 
 ft.t(x)
 ft.s(x)
@@ -184,6 +186,11 @@ pr(x)
   \item{ \code{sp.c}, \code{sp.d} }{
     Return a logical matrix of character and differential species in clusters,
     see \code{\link{synoptic}}. They do not depend on argument \code{criterion}.
+  }
+  \item{ \code{sp.t} }{
+    Returns a character matrix of differential species according to Tsiripidis et al. (2009),
+    \verb{p} (positive), \verb{n} (negative), \verb{pn} (positive-negative) or \verb{-},
+    see \code{\link{synoptic}}. It does not depend on argument \code{criterion}.
   }
   \item{ \code{dc} }{
     Returns \verb{TRUE} for faithful species, as above, but only in a

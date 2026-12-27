@@ -10,7 +10,7 @@ Create an object of class \code{monoptic} where clusters are separated from a \c
 }
 \usage{
 monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1,
-         criterion = c("fidelity", "character", "differential"),
+         criterion = c("fidelity", "character", "differential", "tsiripidis"),
          plot.size = c("plsx", "plsy"))
 }
 \arguments{
@@ -36,7 +36,7 @@ testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The def
 private to a cluster. The default \code{1} includes single records.
 }
   \item{criterion}{
-\code{character}. Criterion for faithful species. The default \code{"fidelity"} uses the fidelity measure and \code{stat.min}, \code{"character"} and \code{"differential"} compare constancy between clusters, see \code{\link{synoptic}}.
+\code{character}. Criterion for faithful species. The default \code{"fidelity"} uses the fidelity measure and \code{stat.min}, \code{"character"}, \code{"differential"} and \code{"tsiripidis"} compare constancy between clusters, see \code{\link{synoptic}}.
 }
   \item{plot.size}{
 \code{character}. Variables in the sites data giving the plot size, either the two side lengths in metres or a single variable with the area in square metres. Plot size is omitted from tables if the default variables do not exist, or if \code{NULL}.

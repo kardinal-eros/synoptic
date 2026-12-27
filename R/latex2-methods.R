@@ -28,9 +28,18 @@ cs.tex <- function (x) {
 	r[] <- paste0("\\mathrm{", r, "}")
 	return(r)
 }
+#	typeface for differential species as in Tsiripidis et al. (2009)
+.typeface <- function (r, x) {
+	i <- match(sp.t(x), c("p", "n", "pn"))
+	j <- !is.na(i)
+	r[ j ] <- paste0(c("\\mathbf{", "\\mathit{", "\\mathbfit{")[ i[ j ] ],
+		gsub("\\mathrm", "", r[ j ], fixed = TRUE), "}")
+	return(r)
+}
 #	latex utility function to prepare constancy values for dcolumns
 cs.tex.d <- function (x, align = "+", constancy = "percent") {
 	r <- .cs.tex(x, constancy)
+	if (criterion(x) == "tsiripidis") r <- .typeface(r, x)
 	r[ cs(x) == 0 ] <- "."
 	r[] <- paste0(r, align)
 	r 
@@ -105,6 +114,12 @@ tt.tex <- function (x) {
 	i2[ i1 ] <- FALSE
 	#	not faithful in this particular partition but in another: italic
 	i3 <- d(x) & !ft.t(x)
+	if (criterion(x) == "tsiripidis") {
+		#	positive, positive-negative and negative in this particular partition
+		i1 <- c(sp.t(x)) == "p"
+		i2 <- c(sp.t(x)) == "pn"
+		i3 <- c(sp.t(x)) == "n"
+	}
 	#	private species
 	i4 <- pr(x)
 		
