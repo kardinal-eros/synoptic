@@ -56,13 +56,12 @@ ft.c2 <- function (x) {
 }
 #	character vector with strings identifing species by cluster groups
 ft.nc.c <- function (x, collapse = " + ") {
-		x1 <- x[  ft.t(x) ] # empty if no sig. species
-		x0 <- x[ !ft.t(x) ] # do nothing
-		if (ft.any(x)) {
-			r <- .blocks(x1)[ ft.t(x1) ] # ft.c is NA if not within p.max
+		x1 <- x[ .grouped(x) ] # empty if no sig. species
+		if (length(x1) > 0) {
+			r <- .blocks(x1)
 			r <- sapply(r, paste, collapse = collapse)
 		} else {
-			stop("can't find cluster groups, ft.any returns FALSE")
+			stop("can't find cluster groups, no species is assigned to a cluster")
 		}
 	return(r)
 }

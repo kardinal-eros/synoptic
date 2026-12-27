@@ -1,4 +1,4 @@
-synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential"), plot.size = c("plsx", "plsy")) {
+synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential", "tsiripidis"), plot.size = c("plsx", "plsy")) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE	
 	p.adjust <- match.arg(p.adjust, p.adjust.methods)
@@ -48,6 +48,18 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 	sp.c <- .ratio(ct, sz) & sg
 	sp.d <- .ratio(ct, sz, strict = TRUE) & sg
 
+	#	differential species according to Tsiripidis et al. (2009), independent of the fisher test
+	sp.t <- ct
+	sp.t[] <- "-"
+	if (nc > 1) {
+		#	report small clusters only if it matters
+		sp.t[] <- if (criterion == "tsiripidis") {
+			differential(obj)$differential
+		} else {
+			differential(obj, min.size = 0)$differential
+		}
+	}
+
 	#	fisher test significance symbols
 	ft.s <- ft
 	ft.s[] <- as.character(cut(as.vector(ft),
@@ -88,6 +100,7 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 			pr   = rep(NA,    nc),   # private species
 			sp.c = rep(FALSE, nc),   # character species
 			sp.d = rep(FALSE, nc),   # differential species
+			sp.t = rep("-",   nc),   # differential species, algorithm of Tsiripidis et al.
 			
 			nc.n = as.vector(nc.n),  # number of sites per cluster
 			nc.ps = ps,              # median plot size per cluster
@@ -117,6 +130,7 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 		
 		r[[ i ]]$sp.c <- as.vector(sp.c[ i, ])
 		r[[ i ]]$sp.d <- as.vector(sp.d[ i, ])
+		r[[ i ]]$sp.t <- as.vector(sp.t[ i, ])
 
 		r[[ i ]]$d <- any(.di(r[[ i ]]))
 		r[[ i ]]$ft.n <- ifelse(length(r[[ i ]]$ft.t) == 0, NA, length(which(r[[ i ]]$ft.t )))

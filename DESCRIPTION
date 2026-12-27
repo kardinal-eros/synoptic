@@ -1,12 +1,12 @@
 Package: synoptic
 Type: Package
 Title: Synoptic Tables for Vegsoup Objects
-Version: 0.1-9
+Version: 0.1-10
 Date: 2026-12-27
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 					 email = "kardinal.eros@gmail.com"))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
-Depends: R (>= 3.0.1), vegsoup
+Depends: R (>= 3.0.1), vegsoup (>= 0.3-8)
 Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
 Remotes: kardinal-eros/vegsoup/pkg

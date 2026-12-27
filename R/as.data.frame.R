@@ -19,6 +19,7 @@
 		faithful     = unlist(lapply(x, .di), use.names = FALSE),
 		character    = c(t(sp.c(x))),
 		differential = c(t(sp.d(x))),
+		tsiripidis   = c(t(sp.t(x))),
 		private      = get("pr"),
 		q0           = get("q0"),
 		q0.25        = get("q0.25"),
@@ -47,6 +48,7 @@ as.data.frame.synoptic <- function (x, row.names = NULL, optional = FALSE, long 
 			faithful = d(x),
 			wide("constancy"), wide("contingency"), wide("fidelity"),
 			wide("p.value"), wide("character"), wide("differential"),
+			wide("tsiripidis"),
 			stringsAsFactors = FALSE)
 	}
 	row.names(r) <- row.names

@@ -29,10 +29,11 @@ ft.up <- function (x, warn = TRUE) {
 	if (inherits(x, "monoptic")) {
 		stop("non method for class monoptic")
 	} else {
-		if (ft.any(x)) {
-			r1 <- x[ ft.t(x) ]
-			r0 <- x[ !ft.t(x) ] # do nothing
-			ncc.r1 <- .blocks(r1)[ ft.t(r1) ] # ft.c is NA if not within p.max
+		i <- .grouped(x)
+		if (any(i)) {
+			r1 <- x[ i ]
+			r0 <- x[ !i ] # do nothing
+			ncc.r1 <- .blocks(r1)
 			ncc.r1 <- sapply(ncc.r1, paste, collapse = "+")
 			r1 <- r1[ order(ncc.r1) ]
 			r <- c(r1, r0)

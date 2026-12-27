@@ -20,11 +20,17 @@ latex2.synoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 	
 	if (faithful & length(rd) == 0) {
 		stop("not a single diagnostic species, try to ",
-			if (criterion(obj) == "fidelity") "decrease stat.min or ", "increase p.max")
+			switch(criterion(obj),
+				fidelity = "decrease stat.min or increase p.max",
+				tsiripidis = "use another criterion",
+				"increase p.max"))
 	}
 	if (!faithful & length(rr) == 0) {
 		stop("no remaining species, try to ",
-			if (criterion(obj) == "fidelity") "increase stat.min or ", "decrease p.max or abundance")
+			switch(criterion(obj),
+				fidelity = "increase stat.min or decrease p.max or abundance",
+				tsiripidis = "decrease abundance",
+				"decrease p.max or abundance"))
 	}
 	
 	#	order
@@ -115,7 +121,7 @@ latex2.monoptic <- function (obj, file =  "foo.tex", faithful = TRUE, abundance 
 }
 
 #	latex standard triplet
-latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential"), plot.size = c("plsx", "plsy"), ...) {
+latex2triplet <- function (obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"), taxa.width = c(70, 70, 70), fontsize = c("10pt", "10pt", "10pt"), file = c("faithful.tex","remaining.tex","monoptic.tex"), path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential", "tsiripidis"), plot.size = c("plsx", "plsy"), ...) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	stopifnot(length(file) == 3)
 	

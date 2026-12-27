@@ -1,4 +1,4 @@
-monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential"), plot.size = c("plsx", "plsy")) {
+monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential", "tsiripidis"), plot.size = c("plsx", "plsy")) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE
 	

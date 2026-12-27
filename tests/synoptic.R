@@ -183,6 +183,39 @@ stopifnot(sum(lengths(regmatches(r, gregexpr("\\cc ", r, fixed = TRUE)))) == sum
 stopifnot(has(cap(tex(xd, lang = "de")), "Trennarten sind"), has(cap(tex(mc, abundance = 1)), "Character species have"))
 invisible(tex(xc, faithful = FALSE))
 
+###	differential species according to Tsiripidis et al. (2009)
+xt <- synoptic(obj, criterion = "tsiripidis")
+z <- differential(obj, min.size = 0)
+stopifnot(identical(unname(sp.t(xt)), unname(z$differential)), identical(sp.t(x0), sp.t(xt)))
+stopifnot(identical(d(xt), unname(z$type != "none")), criterion(xt) == "tsiripidis")
+#	includes species of several clusters and species without sig. fisher test
+stopifnot(any(rowSums(sp.t(xt) == "p") > 1), any(d(xt) & !ft.t(xt)))
+
+#	all positively differentiated clusters are shaded, typeface gives the type
+count <- function (r, x) sum(lengths(regmatches(r, gregexpr(x, r, fixed = TRUE))))
+b <- tex(xt)
+b <- b[ (grep("\\endfoot", b, fixed = TRUE) + 1):length(b) ]
+stopifnot(count(b, "\\cc ") == sum(sp.t(xt) == "p"), count(b, "\\mathbf{") == sum(sp.t(xt) == "p"))
+stopifnot(count(b, "\\mathit{") == sum(sp.t(xt) == "n" & cs(xt) > 0))
+stopifnot(count(b, "\\mathbfit{") == sum(sp.t(xt) == "pn"))
+stopifnot(!has(tex(x0), "\\mathbf{"), has(tex(xt, constancy = "class"), "\\mathbf{{"))
+r <- cap(tex(xt, lang = "de"))
+stopifnot(has(r, "Tsiripidis"), has(r, "fett-kursiv"), !has(r, "Treuema{\\ss}es"))
+invisible(tex(xt, faithful = FALSE))
+
+mt <- monoptic(obj, criterion = "tsiripidis")
+for (i in 1:3) {
+	j <- match(names(mt[[ i ]]), names(xt))
+	stopifnot(identical(dc(mt[[ i ]]), unname(sp.t(xt)[ j, i ] == "p")))
+	stopifnot(identical(grepl("\\textit{**", tt.tex(mt[[ i ]]), fixed = TRUE), unname(sp.t(xt)[ j, i ] == "n")))
+}
+stopifnot(has(cap(tex(mt, abundance = 1)), "positively differentiating for this particular partition"))
+stopifnot(identical(as.data.frame(xt)$tsiripidis.2, unname(sp.t(xt)[ , 2 ])))
+p <- tempfile()
+dir.create(p)
+latex2triplet(obj, path = p, criterion = "tsiripidis")
+stopifnot(length(dir(p)) == 3)
+
 ###	plot size and species richness
 part <- partitioning(obj)
 stopifnot(all.equal(nc.rn(x0), as.vector(tapply(richness(obj, "sample")[ names(part) ], part, mean))))
@@ -212,7 +245,7 @@ stopifnot(all(s0$cs.sum == 0), all(s0$cs.max == 0), !any(s0$sufficient))
 ###	objects created before 0.1-9
 old <- x0
 class(old) <- NULL
-old <- lapply(old, function (x) x[ !names(x) %in% c("sp.c", "sp.d", "nc.ps", "nc.rn", "criterion") ])
+old <- lapply(old, function (x) x[ !names(x) %in% c("sp.c", "sp.d", "sp.t", "nc.ps", "nc.rn", "criterion") ])
 class(old) <- "synoptic"
 stopifnot(identical(d(old), d(x0)), criterion(old) == "fidelity", !has(tex(old), "Plot size"))
 stopifnot(inherits(try(sufficient(old), silent = TRUE), "try-error"))

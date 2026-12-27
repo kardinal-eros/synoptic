@@ -39,7 +39,8 @@
 	switch(.criterion(x),
 		fidelity = x$fm.t & x$ft.t,
 		character = x$sp.c,
-		differential = x$sp.d)
+		differential = x$sp.d,
+		tsiripidis = x$sp.t == "p")
 }
 #	clusters a species is assigned to in tables: those it is faithful to,
 #	otherwise, and with criterion fidelity, those with sig. fisher test
@@ -50,6 +51,9 @@
 	r[ i ] <- lapply(unclass(x)[ i ], function (x) which(.di(x)))
 	return(r)
 }
+
+#	species assigned to at least one cluster, with criterion tsiripidis also without sig. fisher test
+.grouped <- function (x) d(x) | ft.t(x)
 
 #	exported functions
 #	works for synoptic and monoptic objects
@@ -200,6 +204,9 @@ sp.c   <- function (x) .sp(x, "sp.c")
 
 #	logical matrix of differential species
 sp.d   <- function (x) .sp(x, "sp.d")
+
+#	character matrix of differential species according to Tsiripidis et al. (2009)
+sp.t   <- function (x) .sp(x, "sp.t")
 
 .sp <- function (x, name) {
 		if (is.null(x[[ 1 ]][[ name ]])) {

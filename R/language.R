@@ -20,7 +20,9 @@
 		criterion = list(
 			character = "Character species have at least twice the constancy of any other cluster.",
 			differential = paste("Differential species have at least twice the constancy of any other cluster,",
-				"differ by at least 10 percentage points and do not exceed 20 percent elsewhere.")),
+				"differ by at least 10 percentage points and do not exceed 20 percent elsewhere."),
+			tsiripidis = "Differential species according to the algorithm of Tsiripidis et al. (2009)."),
+		typeface = "Constancy is in bold face if a species is positively differentiating, in italics if negatively and in bold italics if positively-negatively.",
 		size.head = "Plot size is the median in square metres.",
 		size.caption = "Median plot size: %s square metres.",
 		richness.head = "Species is the mean number of species per plot.",
@@ -34,6 +36,10 @@
 			"those being faithful to another partition, not this particular one, are highlighted with an asterisk and in bold-italic.",
 			"Further, species that are faithful to any partition but do not achieve a significant",
 			"Fisher test (negatively associated with this particular cluster) are marked with two asterisks and in italic typeface."),
+		legend.tsiripidis = paste(
+			"Species that are positively differentiating for this particular partition are depicted in bold face,",
+			"positively-negatively differentiating species are highlighted with an asterisk and in bold-italic,",
+			"negatively differentiating species are marked with two asterisks and in italic typeface."),
 		private = "Finally, private species to this cluster are labeled with exclamation mark.",
 		private.min = "Finally, private species to this cluster with at least %s occurrences are labeled with exclamation mark.",
 		rare = "Species below abundance threshold",
@@ -59,7 +65,9 @@
 		criterion = list(
 			character = "Kennarten sind in einer Gruppe mindestens doppelt so stet wie in jeder anderen.",
 			differential = paste("Trennarten sind in einer Gruppe mindestens doppelt so stet wie in jeder anderen,",
-				"mit mindestens 10 Prozentpunkten Abstand und h\\\"ochstens 20 Prozent Stetigkeit in den anderen Gruppen.")),
+				"mit mindestens 10 Prozentpunkten Abstand und h\\\"ochstens 20 Prozent Stetigkeit in den anderen Gruppen."),
+			tsiripidis = "Trennarten nach dem Algorithmus von Tsiripidis et al. (2009)."),
+		typeface = "Die Stetigkeit ist fett gesetzt, wenn eine Art positiv differenziert, kursiv, wenn negativ, und fett-kursiv, wenn positiv-negativ.",
 		size.head = "Fl\\\"ache: Median in Quadratmetern.",
 		size.caption = "Mediane Aufnahmefl\\\"ache: %s Quadratmeter.",
 		richness.head = "Artenzahl: Mittelwert je Aufnahme.",
@@ -73,6 +81,10 @@
 			"Arten, die einer anderen Gruppe treu sind, sind mit einem Stern markiert und fett-kursiv gesetzt.",
 			"Arten, die einer anderen Gruppe treu sind, in dieser Gruppe aber keinen signifikanten",
 			"Fisher-Test erreichen, sind mit zwei Sternen markiert und kursiv gesetzt."),
+		legend.tsiripidis = paste(
+			"Arten, die diese Gruppe positiv differenzieren, sind fett gesetzt,",
+			"positiv-negativ differenzierende Arten sind mit einem Stern markiert und fett-kursiv gesetzt,",
+			"negativ differenzierende Arten sind mit zwei Sternen markiert und kursiv gesetzt."),
 		private = "Arten, die nur in dieser Gruppe vorkommen, sind mit einem Rufzeichen markiert.",
 		private.min = "Arten, die nur in dieser Gruppe und dort mindestens %s-mal vorkommen, sind mit einem Rufzeichen markiert.",
 		rare = "Arten bis zum H\\\"aufigkeitsschwellenwert",

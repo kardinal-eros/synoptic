@@ -119,7 +119,7 @@ characterizes a cluster, they are not a test of the classification itself.
 
 ### Compare constancy instead
 
-Argument `criterion` offers two rules without a fidelity measure, taken from
+Argument `criterion` offers rules without a fidelity measure. Two are taken from
 Dengler, Berg & Jansen (2005, *Annali di Botanica* 5: 49--66):
 
 - `"character"`: the constancy is at least twice as high as in any other cluster,
@@ -191,6 +191,31 @@ head(cs.class(faithful))
 More functions extract single components, for example `fm()` fidelity values,
 `ct()` numbers of occurrences and `fq()` total frequencies. See
 `help(package = "synoptic")` for all of them.
+
+### Species shared by clusters
+
+The rules above assign a species to a single cluster or, with a fidelity measure,
+rate each cluster against all others. The algorithm of Tsiripidis et al. (2009,
+*Journal of Vegetation Science* 20: 233--240) also finds species that differentiate
+several clusters together. It is available as criterion `"tsiripidis"`:
+
+```{r}
+x.ts <- synoptic(fid, criterion = "tsiripidis")
+summary(x.ts)
+```
+
+The message refers to clusters with less than 20 plots, because the algorithm does
+not account for their size. For the same reason the Fisher test is not considered.
+`sp.t()` tells if a species is positively (`p`), negatively (`n`) or
+positively-negatively (`pn`) differentiating for a cluster:
+
+```{r}
+shared <- x.ts[rowSums(sp.t(x.ts) == "p") > 1]
+data.frame(Taxon = tt(shared), sp.t(shared), row.names = NULL)
+```
+
+`latex2()` shows this in the typeface of the constancy values, bold for `p`, italic
+for `n` and bold italic for `pn`.
 
 ## Export to a data frame
 
