@@ -25,10 +25,7 @@ jobs:
       # vegsoup is installed from GitHub, see field Remotes in DESCRIPTION
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # optpart is needed by vegsoup, but is no longer available from CRAN
-          extra-packages: |
-            any::rcmdcheck
-            github::cran/optpart
+          extra-packages: any::rcmdcheck
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
