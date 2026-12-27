@@ -20,7 +20,9 @@ latex2(obj, file = "foo.tex", faithful = TRUE, abundance = 0,
 latex2triplet(obj, stat.min = 0.4, p.max = 0.05, paper = c("a4paper", "a4paper", "a4paper"),
        taxa.width = c(70,70,70), fontsize = c("10pt", "10pt", "10pt"),
        file = c("faithful.tex","remaining.tex","monoptic.tex"),
-       path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1, ...)
+       path = tempdir(), suffix = NULL, p.adjust = "none", pr.min = 1,
+       criterion = c("fidelity", "character", "differential"),
+       plot.size = c("plsx", "plsy"), ...)
 
 template2(paper = "a4paper", color = "lightgray", fontsize = "10pt",
           margin = NULL, lang = "en")
@@ -94,6 +96,12 @@ testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The def
 \code{numeric}. Minimum number of occurrences for a species to be reported as
 private to a cluster. The default \code{1} includes single records.
 }
+  \item{criterion}{
+\code{character}. Criterion for faithful species. The default \code{"fidelity"} uses the fidelity measure and \code{stat.min}, \code{"character"} and \code{"differential"} compare constancy between clusters, see \code{\link{synoptic}}.
+}
+  \item{plot.size}{
+\code{character}. Variables in the sites data giving the plot size, either the two side lengths in metres or a single variable with the area in square metres. Plot size is omitted from tables if the default variables do not exist, or if \code{NULL}.
+}
   \item{lang}{
 \code{character}. Language of captions and column names, either \code{"en"} or
 \code{"de"}.
@@ -136,6 +144,8 @@ For objects of class \code{'monoptic'} the abundance threshold is estimated for
 each partition as 10 percent of plots if argument \code{abundance} is missing. 
 All species are shown if none exceeds the threshold, e.g. in partitions with a
 single plot.
+
+The head of synoptic tables gives the number of plots, the median plot size in square metres and the mean number of species per plot for each cluster. In the tables for objects of class \code{'monoptic'} these numbers are part of the caption. Shaded cells mark a significant Fisher test, or the cluster a species is faithful to if argument \code{criterion} of \code{\link{synoptic}} is not \code{"fidelity"}.
 
 The characters \verb{&}, \verb{\%}, \verb{_} and \verb{#} in taxon names are escaped,
 unless they are already preceded by a backslash.

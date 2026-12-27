@@ -9,7 +9,9 @@ Create monoptic objects.
 Create an object of class \code{monoptic} where clusters are separated from a \code{\linkS4class{VegsoupPartitionFidelity}} object.
 }
 \usage{
-monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1)
+monoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1,
+         criterion = c("fidelity", "character", "differential"),
+         plot.size = c("plsx", "plsy"))
 }
 \arguments{
   \item{obj}{
@@ -32,6 +34,12 @@ testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The def
   \item{pr.min}{
 \code{numeric}. Minimum number of occurrences for a species to be reported as
 private to a cluster. The default \code{1} includes single records.
+}
+  \item{criterion}{
+\code{character}. Criterion for faithful species. The default \code{"fidelity"} uses the fidelity measure and \code{stat.min}, \code{"character"} and \code{"differential"} compare constancy between clusters, see \code{\link{synoptic}}.
+}
+  \item{plot.size}{
+\code{character}. Variables in the sites data giving the plot size, either the two side lengths in metres or a single variable with the area in square metres. Plot size is omitted from tables if the default variables do not exist, or if \code{NULL}.
 }
 }
 

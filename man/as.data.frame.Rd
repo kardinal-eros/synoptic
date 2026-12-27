@@ -34,9 +34,9 @@ not used.
 Constancy and frequency are given as numbers, fidelity values are not multiplied by 100. The order of species in \code{x} is retained. Column \code{p.value} contains the adjusted p-values if argument \code{p.adjust} was used in \code{\link{synoptic}}.
 }
 \value{
-A \code{data.frame}. For \code{synoptic} objects it has one row for each species (and layer), and the columns \code{constancy}, \code{contingency}, \code{fidelity} and \code{p.value} are repeated for each cluster, with the cluster number as suffix.
+A \code{data.frame}. For \code{synoptic} objects it has one row for each species (and layer), and the columns \code{constancy}, \code{contingency}, \code{fidelity}, \code{p.value}, \code{character} and \code{differential} are repeated for each cluster, with the cluster number as suffix.
 
-With \code{long = TRUE}, and for \code{monoptic} objects, there is one row for each species and cluster. Abundance quantiles (\code{q0} to \code{q1}) and private species are included, and \code{faithful} refers to the particular cluster. Objects of class \code{monoptic} contain only species occurring in the cluster. Column \code{cluster} is missing if a single element of a \code{monoptic} list is supplied.
+With \code{long = TRUE}, and for \code{monoptic} objects, there is one row for each species and cluster. Abundance quantiles (\code{q0} to \code{q1}) and private species are included, and \code{faithful} refers to the particular cluster and to argument \code{criterion} of \code{\link{synoptic}}. Objects of class \code{monoptic} contain only species occurring in the cluster. Column \code{cluster} is missing if a single element of a \code{monoptic} list is supplied.
 }
 \author{
 Roland Kaiser

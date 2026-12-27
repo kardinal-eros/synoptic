@@ -5,6 +5,11 @@
 \alias{synoptic-methods}
 \alias{nc}
 \alias{nc.n}
+\alias{nc.ps}
+\alias{nc.rn}
+\alias{criterion}
+\alias{sp.c}
+\alias{sp.d}
 \alias{stat.min}
 \alias{p.max}
 \alias{p.method}
@@ -48,7 +53,10 @@
 \usage{
 nc(x)
 nc.n(x)
+nc.ps(x)
+nc.rn(x)
 
+criterion(x)
 stat.min(x)
 p.max(x)
 p.method(x)
@@ -70,6 +78,8 @@ tt(x)
 
 d(x)
 dc(x)
+sp.c(x)
+sp.d(x)
 
 ft.t(x)
 ft.s(x)
@@ -107,6 +117,16 @@ pr(x)
   }
   \item{ \code{nc.n} }{
     Returns number of plots per cluster.
+  }
+  \item{ \code{nc.ps} }{
+    Returns the median plot size per cluster, \code{NA} if not available.
+  }
+  \item{ \code{nc.rn} }{
+    Returns the mean number of species per plot for each cluster. A species
+    occurring in several layers counts once.
+  }
+  \item{ \code{criterion} }{
+    Reports the criterion for faithful species, see \code{\link{synoptic}}.
   }
   \item{ \code{stat.min} }{
     Reports the applied threshold value for fidelity statistic.
@@ -158,7 +178,12 @@ pr(x)
   \item{ \code{d} }{
     Returns \verb{TRUE} for faithful species, those with fidelity values
     and Fisher test above threshold (\verb{stat.min} and \verb{p.max}) in
-    at least in one cluster.
+    at least in one cluster. If \code{criterion(x)} is not \code{"fidelity"}
+    the character or differential species are returned instead.
+  }
+  \item{ \code{sp.c}, \code{sp.d} }{
+    Return a logical matrix of character and differential species in clusters,
+    see \code{\link{synoptic}}. They do not depend on argument \code{criterion}.
   }
   \item{ \code{dc} }{
     Returns \verb{TRUE} for faithful species, as above, but only in a

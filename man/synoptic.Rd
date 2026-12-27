@@ -10,7 +10,9 @@ Create synoptic objects.
 Create an object of class \code{synoptic} from a \code{\linkS4class{VegsoupPartitionFidelity}} object.
 }
 \usage{
-synoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1)
+synoptic(obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1,
+         criterion = c("fidelity", "character", "differential"),
+         plot.size = c("plsx", "plsy"))
 }
 \arguments{
   \item{obj}{
@@ -34,6 +36,12 @@ testing, one of \code{\link[stats]{p.adjust.methods}}, e.g. \code{"BH"}. The def
 \code{numeric}. Minimum number of occurrences for a species to be reported as
 private to a cluster. The default \code{1} includes single records.
 }
+  \item{criterion}{
+\code{character}. Criterion for faithful species. The default \code{"fidelity"} uses the fidelity measure and \code{stat.min}, \code{"character"} and \code{"differential"} compare constancy between clusters, see details.
+}
+  \item{plot.size}{
+\code{character}. Variables in the sites data giving the plot size, either the two side lengths in metres or a single variable with the area in square metres. Plot size is omitted from tables if the default variables do not exist, or if \code{NULL}.
+}
 }
 
 \details{
@@ -42,17 +50,28 @@ The function processes an object of class \verb{VegsoupPartitionFidelity} and re
 Significance symbols of the fisher test are given for values not exceeding \code{p.max}: \verb{***} (p <= 0.001), \verb{**} (p <= 0.01), \verb{*} (p <= 0.05) and \verb{.} (p > 0.05).
 
 Each species is tested against each cluster. If \code{p.adjust} is given, all these tests are adjusted together, and \code{p.max} as well as the significance symbols refer to the adjusted p-values. The method is mentioned in the table caption.
+
+Argument \code{criterion} selects the rule for faithful species, see \code{\link{d}}. All rules require that the Fisher test does not exceed \code{p.max} in the same cluster.
+\describe{
+  \item{\code{"fidelity"}}{The fidelity value reaches \code{stat.min}.}
+  \item{\code{"character"}}{The constancy is at least twice as high as in any other cluster.}
+  \item{\code{"differential"}}{As before, but the constancy is also at least 10 percentage points higher than in any other cluster, where it does not exceed 20 percent.}
+}
+The latter two follow Dengler et al. (2005). They compare the clusters in \code{obj} with each other. Whether a species is a character species beyond that depends on the vegetation types included. Both are always computed, see \code{\link{sp.c}} and \code{\link{sp.d}}.
 }
 
 \value{
 An object of class \verb{synoptic}.
 }
 
+\references{
+Dengler, J., Berg, C. & Jansen, F. (2005): New ideas for modern phytosociological monographs. \emph{Annali di Botanica nuova serie} 5: 49--66.
+}
 \author{
 Roland Kaiser
 }
 \seealso{
-\code{\link{monoptic}}, \code{\link{as.data.frame.synoptic}}
+\code{\link{monoptic}}, \code{\link{sufficient}}, \code{\link{as.data.frame.synoptic}}
 }
 \examples{
 library(vegsoup)
@@ -63,6 +82,9 @@ x
 
 # adjust p-values for multiple testing
 synoptic(xx, p.adjust = "BH")
+
+# character species based on constancy
+synoptic(xx, criterion = "character")
 
 # generate LaTex file
 latex2(x, file = tempfile())

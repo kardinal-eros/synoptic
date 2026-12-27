@@ -1,8 +1,8 @@
-monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1) {
+monoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential"), plot.size = c("plsx", "plsy")) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE
 	
-	obj <- synoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = coverscale, p.adjust = p.adjust, pr.min = pr.min)
+	obj <- synoptic(obj, stat.min = stat.min, p.max = p.max, coverscale = coverscale, p.adjust = p.adjust, pr.min = pr.min, criterion = criterion, plot.size = plot.size)
 	#	split by cluster and retain only the species that occur in that cluster
 	r <- sapply(1:nc(obj), function (x) {
 		obj[ oc(obj)[ , x ]	]

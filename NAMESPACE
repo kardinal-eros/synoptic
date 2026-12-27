@@ -1,4 +1,4 @@
-importFrom("vegsoup", splitAbbr, layers, partitioning, getK, getStat, contingency, constancy, colSums, FisherTest, is.ordinal, layernumber, partitions, private, quantile)
+importFrom("vegsoup", splitAbbr, layers, partitioning, getK, getStat, contingency, constancy, colSums, FisherTest, is.ordinal, layernumber, partitions, private, quantile, sites, species)
 importFrom("stats", median, p.adjust, p.adjust.methods)
 importFrom("utils", head)
 

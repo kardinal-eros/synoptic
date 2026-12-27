@@ -28,7 +28,8 @@ begin.longtable(width = 0, columntype = "p", unit = "mm")
 multicolumn(text = "NULL", format = "c", number = 1, newline = FALSE, textbf = FALSE)
 caption(stat.min = NULL, what = c("synoptic", "monoptic"), nc.n = NULL, sp = NULL, k = NULL,
         p.method = "none",
-        stat.method = NULL, p.max = NULL, pr.min = 1, lang = "en")
+        stat.method = NULL, p.max = NULL, pr.min = 1, lang = "en",
+        criterion = "fidelity", nc.ps = NA, nc.rn = NA)
 footer(x, columns = 2, abundance, lang = "en", clusters = NULL)
 minwidth(text, width = NULL, unit = "mm")
 glyphs(x)
@@ -59,6 +60,12 @@ escape.tex(x)
 }
   \item{pr.min}{
 \code{numeric}. Minimum number of occurrences for private species.
+}
+  \item{criterion}{
+\code{character}. Criterion for faithful species, see \code{\link{synoptic}}.
+}
+  \item{nc.ps, nc.rn}{
+\code{numeric}. Median plot size and mean species richness, see \code{\link{nc.ps}}. Not mentioned if \code{NA}.
 }
   \item{lang}{
 \code{character}. Language of captions and column names, either \code{"en"} or

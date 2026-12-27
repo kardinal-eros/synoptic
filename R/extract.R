@@ -59,7 +59,7 @@ ft.nc.c <- function (x, collapse = " + ") {
 		x1 <- x[  ft.t(x) ] # empty if no sig. species
 		x0 <- x[ !ft.t(x) ] # do nothing
 		if (ft.any(x)) {
-			r <- ft.c(x1)[ ft.t(x1) ] # ft.c is NA if not within p.max
+			r <- .blocks(x1)[ ft.t(x1) ] # ft.c is NA if not within p.max
 			r <- sapply(r, paste, collapse = collapse)
 		} else {
 			stop("can't find cluster groups, ft.any returns FALSE")

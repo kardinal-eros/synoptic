@@ -1,7 +1,8 @@
-synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1) {
+synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.adjust = "none", pr.min = 1, criterion = c("fidelity", "character", "differential"), plot.size = c("plsx", "plsy")) {
 	stopifnot(inherits(obj, "VegsoupPartitionFidelity"))
 	if (!is.ordinal(obj) & coverscale) coverscale <- FALSE	
 	p.adjust <- match.arg(p.adjust, p.adjust.methods)
+	criterion <- match.arg(criterion)
 
 	fm <- getStat(obj)               # fidelity measure
 
@@ -37,6 +38,15 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 	
 	pr <- private(obj) & ct >= pr.min # private with at least pr.min occurrences
 	sp <- rowSums(ct > 0)            # spread
+
+	ps <- .plot.size(obj, plot.size) # median plot size per cluster
+	rn <- .plot.richness(obj)        # mean species richness of plots per cluster
+
+	#	character and differential species based on constancy,
+	#	the fisher test ensures that differences are not due to chance
+	sg <- !is.na(ft) & ft <= p.max
+	sp.c <- .ratio(ct, sz) & sg
+	sp.d <- .ratio(ct, sz, strict = TRUE) & sg
 
 	#	fisher test significance symbols
 	ft.s <- ft
@@ -76,8 +86,13 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 			q1   = rep("", nc),      # max cover
 			
 			pr   = rep(NA,    nc),   # private species
+			sp.c = rep(FALSE, nc),   # character species
+			sp.d = rep(FALSE, nc),   # differential species
 			
 			nc.n = as.vector(nc.n),  # number of sites per cluster
+			nc.ps = ps,              # median plot size per cluster
+			nc.rn = rn,              # mean species richness of plots per cluster
+			criterion = criterion,   # criterion for faithful species
 			stat.min = stat.min,     # value of stat.min as defined in call
 			p.max = p.max,           # value of p.max as defined in call
 			p.adjust = p.adjust,     # method used to adjust p-values
@@ -100,7 +115,10 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 		r[[ i ]]$cs <- as.vector(cs[ i, ])
 		r[[ i ]]$ct <- as.vector(ct[ i, ])
 		
-		r[[ i ]]$d <- any((r[[ i ]]$fm.t + r[[ i ]]$ft.t) == 2) 
+		r[[ i ]]$sp.c <- as.vector(sp.c[ i, ])
+		r[[ i ]]$sp.d <- as.vector(sp.d[ i, ])
+
+		r[[ i ]]$d <- any(.di(r[[ i ]]))
 		r[[ i ]]$ft.n <- ifelse(length(r[[ i ]]$ft.t) == 0, NA, length(which(r[[ i ]]$ft.t )))
 		r[[ i ]]$ft.c <- which(r[[ i ]]$ft.t )
 		r[[ i ]]$ff <- !r[[ i ]]$d & any(r[[ i ]]$ft.t)
@@ -132,6 +150,40 @@ summary.synoptic <- function (object, ...) {
 	stopifnot(inherits(object, "synoptic"))
 	cat("object of class  :", class(object),"\n")
 	cat("species          :", nrow(cs(object)),"\n")
+	cat("criterion        :", criterion(object),"\n")
 	cat("faithful species :", sum(d(object)),"\n")
 	cat("median fidelity  :", median(fm(object)),"\n")
+}
+
+#	median plot size per cluster, NA if not available
+#	columns names one variable giving the area, or two giving the side lengths
+.plot.size <- function (obj, columns) {
+	k <- getK(obj)
+	s <- sites(obj)
+	if (is.null(columns)) return(rep(NA_real_, k))
+	if (!all(columns %in% names(s))) {
+		#	the default names need not be present
+		if (!identical(columns, c("plsx", "plsy"))) {
+			stop("plot.size not found in sites data: ",
+				paste(setdiff(columns, names(s)), collapse = ", "), call. = FALSE)
+		}
+		return(rep(NA_real_, k))
+	}
+	if (length(columns) > 2) stop("plot.size must name one or two variables", call. = FALSE)
+	x <- lapply(s[ columns ], function (x) suppressWarnings(as.numeric(as.character(x))))
+	x <- Reduce("*", x)
+	#	not recorded
+	x[ !is.na(x) & x <= 0 ] <- NA
+	r <- tapply(x, factor(partitioning(obj)[ rownames(s) ], 1:k), median, na.rm = TRUE)
+	return(as.vector(r))
+}
+
+#	mean number of species per plot for each cluster, layers are not counted separately
+.plot.richness <- function (obj) {
+	x <- species(species(obj))
+	x <- unique(data.frame(plot = as.character(x$plot), abbr = as.character(x$abbr)))
+	p <- partitioning(obj)
+	n <- table(factor(x$plot, names(p)))
+	r <- tapply(as.vector(n), factor(p, 1:getK(obj)), mean)
+	return(as.vector(r))
 }
