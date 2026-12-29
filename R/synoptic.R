@@ -67,7 +67,7 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 		include.lowest = TRUE))
 	ft.s[ is.na(ft) | ft > p.max ] <- "" # only within threshold p.max
 	
-	#	initialize list
+	#	initialize list, for the names of components see synoptic-methods.R
 	r <- sapply(1:n, function (x) {
 		list(
 			fm   = rep(NA,    nc),   # fidelity measure raw numbers
@@ -88,7 +88,7 @@ synoptic <- function (obj, stat.min = 0.4, p.max = 0.05, coverscale = TRUE, p.ad
 			d    = FALSE,            # sig. faithful species
 			ft.n = NA,               # number of clusters with sig. fisher test
 			ft.c = NA,               # index to cluster with sig. fisher test
-			ff   = FALSE,            # fidelity measure above threshold but at least 1 sig. fisher test
+			ff   = FALSE,            # not faithful but at least 1 sig. fisher test
 			
 			qs   = NA,               # save argument coverscale from quantile
 			q0   = rep("", nc),      # min cover			
