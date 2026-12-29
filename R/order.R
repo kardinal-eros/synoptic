@@ -1,4 +1,8 @@
 ###	section of ordering functions
+#	for acronyms see the naming scheme in synoptic-methods.R
+#	.up = sort rows by the acronym in front, what comes first is moved up
+#	acronyms without .up are sort keys in order of precedence (fm.fq, fm.ll.fq),
+#	not to be confused with pasted cells as in fm.ft
 #	order by frequency
 fq.up <- function (x) {
 	r <- x[ order(-fq(x)) ]	

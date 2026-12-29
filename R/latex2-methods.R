@@ -1,4 +1,7 @@
 ###	section of Latex typesetting function
+#	for acronyms see the naming scheme in synoptic-methods.R
+#	.tex = returns LaTeX markup of what is named in front
+#	.tex.d = the same prepared for dcolumns, .d is not d (diagnostic species)
 #	latex utility function to escape special characters in taxon names
 #	characters already escaped with a backslash are left as they are
 escape.tex <- function (x) {
@@ -68,6 +71,7 @@ ft.fm.tex <- function (x, math = FALSE) {
 	if (math) r[ i ] <- paste0("$", r[ i ], "$")
 	return(r)
 }
+#	nc.c.tex = cells of cluster groups (presumably), colored by LaTeX command \\cc
 #	latex utility function to highlight species by cluster groups
 nc.c.tex <- function (x, command = "\\cc", constancy = "percent") {
 	r <- tb.0(x)
