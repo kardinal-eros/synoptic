@@ -94,7 +94,7 @@ stat.min <- c(0.3, 0.4, 0.5, 0.6)
 sapply(setNames(stat.min, stat.min), function (i) sum(d(synoptic(fid, stat.min = i))))
 ```
 
-Function `d()` returns `TRUE` for faithful species. Fidelity measures differ in
+Function `d()`, for *diagnostic*, returns `TRUE` for faithful species. Fidelity measures differ in
 scale, so a threshold chosen for one measure does not carry over to another:
 
 ```{r}
@@ -187,9 +187,60 @@ Constancy classes from I to V, in steps of 20 percent, are available from
 head(cs.class(faithful))
 ```
 
-More functions extract single components, for example `fm()` fidelity values,
-`ct()` numbers of occurrences and `fq()` total frequencies. See
-`help(package = "synoptic")` for all of them.
+### What the function names mean
+
+Many functions extract single components of the table. Their names are made of
+short acronyms joined by dots. The first part tells what is returned:
+
+| Name | Meaning | Returns |
+|:---------|:----------------|:--------------------------------------------------|
+| `tt` | taxon | taxon names |
+| `ll` | layer | layer of each species |
+| `fm` | fidelity measure | fidelity values |
+| `ft` | Fisher test | results of the test, always with a second part |
+| `cs` | constancy | percentage of plots, for each cluster |
+| `ct` | contingency | number of occurrences, for each cluster |
+| `fq` | frequency | number of occurrences in all plots |
+| `oc` | occurrence | is the species present in the cluster? |
+| `nc` | number of clusters | the number, with a second part values for each cluster |
+| `d`  | diagnostic | is the species faithful to at least one cluster? |
+| `dc` | diagnostic, cluster | the same for a single cluster, for `monoptic` objects |
+| `pr` | private | is the species private? For `monoptic` objects |
+| `sp` | species | kind of species, always with a second part |
+| `q0` to `q1` | quantile | quantiles of cover, for `monoptic` objects |
+
+The parts that follow tell which aspect of it, or in which form:
+
+| Part | Meaning | Example |
+|:---------|:----------------|:--------------------------------------------------|
+| `.n` | number | `nc.n()` plots per cluster, `ft.n()` number of significant clusters |
+| `.s` | symbols | `ft.s()` stars of the Fisher test |
+| `.t` | threshold | `ft.t()` is `p.max` met in at least one cluster? |
+| `.m` | maximum | `fm.m()` cluster with the highest fidelity |
+| `.c` | clusters | `ft.c()` clusters with a significant test |
+| `.o` | order | `ll.o()` layer as number, for sorting |
+| `.ps` | plot size | `nc.ps()` median plot size per cluster |
+| `.rn` | richness | `nc.rn()` mean number of species per plot |
+| `.ij` | index, row and column | `ft.s.ij()` cells with a significant test |
+| `.up` | move up | `fq.up()` sort by frequency, most frequent species first |
+
+Two acronyms from the first table are combined in two ways. `cs.ft()` and
+`fm.ft()` paste two values into one cell, whereas `fm.fq()` and `fm.ll.fq()` sort
+by several keys, the most important one first.
+
+There is one exception to remember. After `sp` the letters stand for the kind of
+species: `sp.c()` character species, `sp.d()` differential species and `sp.t()`
+differential species according to Tsiripidis et al. (2009), see
+[below](#species-shared-by-clusters).
+
+With this in mind names can be read from left to right, for example *Fisher
+test, symbols*:
+
+```{r}
+head(ft.s(faithful), 3)
+```
+
+See `help(package = "synoptic")` for all functions.
 
 ### Species shared by clusters
 
