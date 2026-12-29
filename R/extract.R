@@ -28,13 +28,15 @@
 
 
 ###	section of pointer (index) functions
-#	as ft.s but logical matrix with TRUE for sig.
+#	for acronyms see the naming scheme in synoptic-methods.R
+#	.ij = index to cells, row i and column j
+#	ft.s.ij = fisher test, symbols, cell index, as ft.s but logical matrix with TRUE for sig.
 ft.s.ij   <- function (x) {
 	r <- ft.s(x)
 	r <- r != ""
 	return(r)
 }	
-#	index function to cells of species by cluster groups
+#	ft.c.ij = fisher test, clusters, cell index, index function to cells of species by cluster groups
 ft.c.ij <- function (x) {
 	r <- tb.0(x)
 	mode(r) <- "logical"
@@ -44,7 +46,7 @@ ft.c.ij <- function (x) {
 	for (i in r2) r[i, r1[ r2 == i ][[1]] ] <- TRUE	
 	return(r)	
 }
-#	numeric matrix with cluster numbers in cells of species by cluster groups
+#	ft.c2 = second form of ft.c, numeric matrix with cluster numbers in cells of species by cluster groups
 ft.c2 <- function (x) {
 	r <- ft.c.ij(x)
 	mode(r) <- "numeric"
@@ -54,7 +56,7 @@ ft.c2 <- function (x) {
 	}
 	return(r)
 }
-#	character vector with strings identifing species by cluster groups
+#	ft.nc.c = fisher test, cluster numbers, like ft.c but pasted to a string, character vector with strings identifing species by cluster groups
 ft.nc.c <- function (x, collapse = " + ") {
 		x1 <- x[ .grouped(x) ] # empty if no sig. species
 		if (length(x1) > 0) {
@@ -65,19 +67,19 @@ ft.nc.c <- function (x, collapse = " + ") {
 		}
 	return(r)
 }
-#	matrix of constancies and fisher test
+#	cs.ft = cs and ft pasted, matrix of constancies and fisher test
 cs.ft <- function (x) {
 	r <- ft.s(x)
 	r[] <- paste(cs(x), ft.s(x))
 	return(r)
 }
-#	matrix of fidelity values and fisher test
+#	fm.ft = fm and ft pasted, matrix of fidelity values and fisher test
 fm.ft <- function (x) {
 	r <- ft.s(x)
 	r[] <- paste(round(fm(x), 3) * 100, ft.s(x))
 	return(r)
 }
-#	empty matrix in text mode for further manipulation
+#	tb.0 = table, 0 for no content, empty matrix in text mode for further manipulation
 tb.0 <- function (x) {
 	r <- cs(x)
 	r[] <- ""

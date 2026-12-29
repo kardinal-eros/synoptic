@@ -1,3 +1,58 @@
+###	naming scheme of functions and list components
+#	Names are made of short acronyms joined by dots. The first part tells what is
+#	returned, the parts that follow tell which aspect of it, or in which form.
+#	Example: ft.s = fisher test, symbols; ft.s.ij = the same as cell index.
+#
+#	first part, the subject
+#	fm   fidelity measure
+#	ft   fisher test
+#	fq   frequency, absolute number of occurrences
+#	cs   constancy, in percent
+#	ct   contingency, number of occurrences per cluster
+#	oc   occurrence, present in cluster or not
+#	nc   number of clusters, as first part of a longer name: per cluster
+#	ll   layer, letter doubled
+#	tt   taxon, letter doubled
+#	d    diagnostic (faithful) species, in at least one cluster
+#	dc   diagnostic (faithful) species in a particular cluster
+#	sp   species, always followed by the kind of species
+#	pr   private species
+#	p    p-value of fisher test, only in p.max and p.method
+#	q    quantile, followed by the probability (q0, q0.25, q0.5, q0.75, q1)
+#	tb   table
+#
+#	parts that follow, for the methods below
+#	.n   number, ft.n = number of sig. clusters, nc.n = number of plots per cluster
+#	.m   maximum, fm.m = cluster with highest fidelity
+#	.t   threshold test, fm.t and ft.t = stat.min and p.max are met
+#	.s   symbols, ft.s = significance stars
+#	.c   clusters, ft.c = index to sig. clusters
+#	.o   order, ll.o = layer as ordered integer
+#	.ps  plot size, nc.ps = median plot size per cluster
+#	.rn  richness, number of species, nc.rn = mean richness of plots per cluster
+#	.min, .max, .method, .class, .any are written in full
+#
+#	parts that follow, for functions in other files
+#	.ij  index to cells, row i and column j (extract.R)
+#	.up  sort rows, what comes first is moved up (order.R)
+#	.tex LaTeX markup, .tex.d the same for dcolumns (latex2-methods.R)
+#	Two or more acronyms from the first list are combined, either as pasted cells
+#	(cs.ft, fm.ft, ft.fm.tex) or as sort keys in order of precedence (fm.fq, fm.ll.fq).
+#
+#	exceptions
+#	sp.c, sp.d, sp.t: here .c = character species, .d = differential species and
+#	  .t = Tsiripidis et al. (2009), not clusters, dcolumn and threshold
+#	pr.min: here pr = private species, not p-value
+#	qs: not a quantile, but the scale used for quantiles (argument coverscale)
+#	ff: species with sig. fisher test that are not faithful, the meaning of the acronym
+#	  is no longer known
+#	ft.nc.c, nc.c.tex: .c = clusters as in ft.c, both use the index to clusters a species
+#	  is assigned to, nc.c = cluster numbers, not number of clusters
+#	stat.min, stat.method, criterion: named after arguments and slots, no acronyms
+#
+#	A leading dot marks internal functions. Most of them get the component of the
+#	same name for a single species, the exported function does so for all species.
+
 #	simple accesor functions for apply calls to get list subcomponents
 #	not to be exported
 .fm    <- function (x) x$fm
@@ -58,10 +113,10 @@
 #	exported functions
 #	works for synoptic and monoptic objects
 
-#	number of clusters
+#	nc = number of clusters
 nc     <- function (x) length(x[[ 1 ]]$ct)
 
-# number of samples per cluster
+# nc.n = number of samples (plots) per cluster
 nc.n <- function (x) {
 		if (inherits(x, "monoptic")) {
 			.nc.n(x[[ 1 ]])
@@ -106,22 +161,22 @@ p.max <- function (x) {
 # method used to adjust p-values of fisher test
 p.method <- function (x) .p.adjust(.first(x))
 
-# minimum number of occurrences for private species
+# pr.min = private species, minimum number of occurrences for private species
 pr.min <- function (x) .pr.min(.first(x))
 
 # criterion for faithful species
 criterion <- function (x) .criterion(.first(x))
 
-# median plot size for each cluster, NA if not available
+# nc.ps = plot size, median plot size for each cluster, NA if not available
 nc.ps <- function (x) .nc.ps(x[[ 1 ]])
 
-# mean species richness of plots for each cluster
+# nc.rn = richness, mean species richness of plots for each cluster
 nc.rn <- function (x) .nc.rn(x[[ 1 ]])
 
 # name of fidelity measure, NULL for objects prior to 0.1-8
 stat.method <- function (x) .first(x)$stat.method
 
-#	numeric matrix of fidelity values
+#	fm = fidelity measure, numeric matrix of fidelity values
 fm     <- function (x) {
 		if (inherits(x, "monoptic")) {
 			return(t(t(sapply(x, .fm))))
@@ -130,10 +185,10 @@ fm     <- function (x) {
 		}
 }	
 
-#	numeric vector giving index to clusters with highest fidelity
+#	fm.m = fidelity measure, maximum, numeric vector giving index to clusters with highest fidelity
 fm.m   <- function (x) as.vector(sapply(x, .fm.m))
 
-#	numeric matrix of constancy values
+#	cs = constancy, numeric matrix of constancy values
 cs     <- function (x) {
 		if (inherits(x, "monoptic")) {
 			return(t(t(sapply(x, .cs))))
@@ -154,7 +209,7 @@ cs.class <- function (x) {
 		return(r)
 }
 
-#	numeric matrix of contingency values
+#	ct = contingency, numeric matrix of contingency values
 ct     <- function (x) {
 		if (inherits(x, "monoptic")) {
 			return(t(t(sapply(x, .ct))))
@@ -163,7 +218,7 @@ ct     <- function (x) {
 		}
 }
 
-#	logical matrix of species occurences
+#	oc = occurrence, logical matrix of species occurences
 oc     <- function (x) {
 		if (inherits(x, "monoptic")) {
 			return(t(t(sapply(x, .oc))))
@@ -172,7 +227,7 @@ oc     <- function (x) {
 		}
 }		
 
-#	numeric vector of species fequencies
+#	fq = frequency, numeric vector of species frequencies
 fq     <- function (x) {
 		if (inherits(x, "monoptic")) {
 			return(c(ct(x)))
@@ -181,31 +236,31 @@ fq     <- function (x) {
 		}
 }	
 	
-#	character vector of layer assigments
+#	ll = layer, character vector of layer assigments
 ll     <- function (x) as.vector(sapply(x, .ll) )
 
-#	numeric vector of layer assigments
+#	ll.o = layer, order, numeric vector of layer assigments
 ll.o   <- function (x) as.vector(sapply(x, .ll.o))
 
-#	numeric vector of species fequencies
+#	tt = taxon, character vector of scientific species names
 tt     <- function (x) as.vector(sapply(x, .tt) )
 
-#	logical vector, TRUE if faithful species across all partitions (class synoptic)
+#	d = diagnostic, logical vector, TRUE if faithful species across all partitions (class synoptic)
 d      <- function (x) as.vector(sapply(x, .d) )
 
-#	logical vector, TRUE if faithful species in a particular partition (class monoptic)
+#	dc = diagnostic in cluster, logical vector, TRUE if faithful species in a particular partition (class monoptic)
 dc <- function (x) {
 		if (criterion(x) == "fidelity") return(c(fm(x)) >= stat.min(x))
 		return(as.vector(sapply(x, .di)))
 }
 
-#	logical matrix of character species
+#	sp.c = species, character, logical matrix of character species
 sp.c   <- function (x) .sp(x, "sp.c")
 
-#	logical matrix of differential species
+#	sp.d = species, differential, logical matrix of differential species
 sp.d   <- function (x) .sp(x, "sp.d")
 
-#	character matrix of differential species according to Tsiripidis et al. (2009)
+#	sp.t = species, Tsiripidis, character matrix of differential species according to Tsiripidis et al. (2009)
 sp.t   <- function (x) .sp(x, "sp.t")
 
 .sp <- function (x, name) {
@@ -217,10 +272,10 @@ sp.t   <- function (x) .sp(x, "sp.t")
 		return(r)
 }
 
-#	fisher test within p.max
+#	ft.t = fisher test, threshold, logical vector, TRUE if within p.max in at least one cluster
 ft.t   <- function (x) as.vector(sapply(x, .ft.t) )
 
-#	character matrix with sig. symbols
+#	ft.s = fisher test, symbols, character matrix with sig. symbols
 ft.s   <- function (x) {
 		if (inherits(x, "monoptic")) {
 			return(t(t(sapply(x, .ft.s))))
@@ -229,29 +284,29 @@ ft.s   <- function (x) {
 		}
 }	
 
-#	numeric vector of number of clusters with sig. fisher test
+#	ft.n = fisher test, number, numeric vector of number of clusters with sig. fisher test
 ft.n   <- function (x) as.vector(sapply(x, .ft.n))
 
-#	list of numeric index vectors to clusters for which fisher test is sig.
+#	ft.c = fisher test, clusters, list of numeric index vectors to clusters for which fisher test is sig.
 ft.c   <- function (x) sapply(x, .ft.c, simplify = FALSE)
 
-#	logical, if fidelity measure above threshold but at least 1 sig. fisher test
+#	ff = logical, if not faithful (see d) but at least 1 sig. fisher test
 ff     <- function (x) sapply(x, .ff)
 
-#	logical, if at least one species has sig. fisher test
+#	ft.any = fisher test, any, logical, if at least one species has sig. fisher test
 ft.any <- function (x) any(as.vector(ft.s(x)) != "")
 
-#	quantiles
+#	q = quantile, followed by the probability, from minimum (q0) to maximum (q1)
 q0     <- function (x) as.vector(sapply(x, .q0) )
 q0.25  <- function (x) as.vector(sapply(x, .q0.25) )
 q0.5   <- function (x) as.vector(sapply(x, .q0.5) )
 q0.75  <- function (x) as.vector(sapply(x, .q0.75) )
 q1     <- function (x) as.vector(sapply(x, .q1) )
 
-#	coverscale for quantiles
+#	qs = quantile scale, value of argument coverscale for quantiles
 qs     <- function (x) as.vector(sapply(x, .qs))
 
-#	logical vector, TRUE for private species
+#	pr = private, logical vector, TRUE for private species
 pr <- function (x) {
 		if (inherits(x, "monoptic")) {
 			if (inherits(x, "list")) {
