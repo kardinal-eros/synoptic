@@ -56,7 +56,7 @@ ft.c2 <- function (x) {
 	}
 	return(r)
 }
-#	ft.nc.c = like ft.c but pasted to a string, character vector with strings identifing species by cluster groups
+#	ft.nc.c = fisher test, cluster numbers, like ft.c but pasted to a string, character vector with strings identifing species by cluster groups
 ft.nc.c <- function (x, collapse = " + ") {
 		x1 <- x[ .grouped(x) ] # empty if no sig. species
 		if (length(x1) > 0) {

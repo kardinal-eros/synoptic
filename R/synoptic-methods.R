@@ -44,8 +44,10 @@
 #	  .t = Tsiripidis et al. (2009), not clusters, dcolumn and threshold
 #	pr.min: here pr = private species, not p-value
 #	qs: not a quantile, but the scale used for quantiles (argument coverscale)
-#	ff: sig. fisher test but not faithful, the origin of the acronym is not documented
-#	nc.c.tex, ft.nc.c: here .c is presumably cell and nc.c cluster groups, not documented either
+#	ff: species with sig. fisher test that are not faithful, the meaning of the acronym
+#	  is no longer known
+#	ft.nc.c, nc.c.tex: .c = clusters as in ft.c, both use the index to clusters a species
+#	  is assigned to, nc.c = cluster numbers, not number of clusters
 #	stat.min, stat.method, criterion: named after arguments and slots, no acronyms
 #
 #	A leading dot marks internal functions. Most of them get the component of the

@@ -71,7 +71,7 @@ ft.fm.tex <- function (x, math = FALSE) {
 	if (math) r[ i ] <- paste0("$", r[ i ], "$")
 	return(r)
 }
-#	nc.c.tex = cells of cluster groups (presumably), colored by LaTeX command \\cc
+#	nc.c.tex = cluster numbers, used to color the cells of these clusters (LaTeX command \\cc)
 #	latex utility function to highlight species by cluster groups
 nc.c.tex <- function (x, command = "\\cc", constancy = "percent") {
 	r <- tb.0(x)
