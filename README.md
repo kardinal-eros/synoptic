@@ -42,4 +42,5 @@ as.data.frame(synoptic(x))
 latex2triplet(x, path = tempdir())
 ```
 
-See `vignette("synoptic")` for an introduction (install with `build_vignettes = TRUE`).
+See `vignette("synoptic")` for an introduction, or `vignette("synoptic-pdf")` for the same text as PDF.
+Install with `build_vignettes = TRUE` to get them, this requires LaTeX.

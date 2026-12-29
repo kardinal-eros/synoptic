@@ -1,0 +1,25 @@
+---
+title: "Synoptic tables with synoptic"
+output:
+  rmarkdown::pdf_document:
+    toc: true
+    number_sections: true
+    pandoc_args: ["--shift-heading-level-by=-1"]
+papersize: a4
+geometry: margin=25mm
+colorlinks: true
+vignette: >
+  %\VignetteIndexEntry{Synoptic tables with synoptic (PDF)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- The text is taken from synoptic.Rmd, make all changes there. -->
+
+```{r, include = FALSE}
+# use latex-table.pdf instead of latex-table.png
+options(knitr.graphics.auto_pdf = TRUE, width = 80)
+```
+
+```{r, child = "synoptic.Rmd"}
+```

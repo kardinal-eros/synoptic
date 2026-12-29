@@ -137,8 +137,8 @@ sapply(setNames(criterion, criterion), function (i) {
 ```
 
 The rules look at the runner-up, not at the average of the other clusters.
-*Dryas octopetala* reaches 94 percent in the second cluster, but also 53
-percent in the third. It has a high fidelity value, but is no character
+*Dryas octopetala* occurs in all plots of the second cluster, but also in 53
+percent of the plots in the third. It has a high fidelity value, but is no character
 species.
 
 ### Are the clusters characterised?
@@ -150,11 +150,9 @@ sums up to 100 percent, and if at least one of them reaches 20 percent:
 sufficient(x.bh)
 ```
 
-The first cluster just misses the sum. A single cluster that fails is marked as
-`central`. It may be the central unit of a higher one, provided that all clusters
-belong to it. That is not the case here, the cluster is simply heterogeneous, as
-we will see below. The result also depends on the p-values: without adjustment
-all three clusters pass.
+All three clusters pass. A single cluster that fails is marked as `central`. It
+may be the central unit of a higher one, provided that all clusters belong to it.
+Passing does not mean that a cluster is homogeneous, as we will see below.
 
 ## Read the table
 
@@ -173,13 +171,14 @@ knitr::kable(tab, row.names = FALSE, align = "llrrr")
 
 The third cluster is a heath with *Loiseleuria procumbens*, *Oreochloa disticha*
 and *Vaccinium* species, typical of acid soils. The second is a grassland with
-*Carex firma* on calcareous bedrock. The first cluster holds two thirds of all
-plots but does not have a single faithful species. It is a mixture of several
-vegetation types and a candidate for a further division.
+*Carex firma* on calcareous bedrock. The first cluster holds more than two thirds
+of all plots. Its faithful species are plants of alpine grasslands and snow beds,
+but none of them occurs in more than 60 percent of the plots. It is a mixture of
+several vegetation types and a candidate for a further division.
 
 Remember to check constancy along with fidelity. *Arctostaphylos alpinus* is
 faithful to the third cluster because it is missing elsewhere, but it occurs in
-only a quarter of the plots there.
+only a third of the plots there.
 
 Constancy classes from I to V, in steps of 20 percent, are available from
 `cs.class()`:
@@ -282,12 +281,14 @@ latex2(x.bh, file = file, paper = "a4paper", constancy = "class",
 Run `pdflatex` about three times until the column widths are settled. The
 result looks like this:
 
-<!-- latex-table.png is a static file, because building the vignette should not
-require LaTeX. To update it, typeset windsfeld.tex from the chunk above and run:
-pdftoppm -r 130 -png -singlefile windsfeld.pdf latex-table
-mogrify -gravity south -chop 0x350 -trim +repage -bordercolor white -border 10 +dither -colors 32 latex-table.png -->
+<!-- latex-table.png (HTML) and latex-table.pdf (PDF vignette) are static files.
+To update them, add \pagestyle{empty} to the preamble of windsfeld.tex from the
+chunk above, typeset it and run:
+pdfcrop --margins 5 windsfeld.pdf latex-table.pdf
+pdftoppm -r 130 -png -singlefile latex-table.pdf latex-table
+mogrify +dither -colors 32 latex-table.png -->
 
-```{r, echo = FALSE, out.width = "100%", fig.alt = "LaTeX table of 14 faithful species in three clusters, blocks of species are shaded in the second and third cluster, separately for herb and moss layer"}
+```{r, echo = FALSE, out.width = "100%", fig.alt = "LaTeX table of 21 faithful species in three clusters, blocks of species are shaded in the cluster they belong to, separately for herb and moss layer"}
 knitr::include_graphics("latex-table.png")
 ```
 
