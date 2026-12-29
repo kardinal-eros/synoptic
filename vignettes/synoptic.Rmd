@@ -94,7 +94,7 @@ stat.min <- c(0.3, 0.4, 0.5, 0.6)
 sapply(setNames(stat.min, stat.min), function (i) sum(d(synoptic(fid, stat.min = i))))
 ```
 
-Function `d()` returns `TRUE` for faithful species. Fidelity measures differ in
+Function `d()`, for *diagnostic*, returns `TRUE` for faithful species. Fidelity measures differ in
 scale, so a threshold chosen for one measure does not carry over to another:
 
 ```{r}
@@ -137,8 +137,8 @@ sapply(setNames(criterion, criterion), function (i) {
 ```
 
 The rules look at the runner-up, not at the average of the other clusters.
-*Dryas octopetala* reaches 94 percent in the second cluster, but also 53
-percent in the third. It has a high fidelity value, but is no character
+*Dryas octopetala* occurs in all plots of the second cluster, but also in 53
+percent of the plots in the third. It has a high fidelity value, but is no character
 species.
 
 ### Are the clusters characterised?
@@ -150,11 +150,9 @@ sums up to 100 percent, and if at least one of them reaches 20 percent:
 sufficient(x.bh)
 ```
 
-The first cluster just misses the sum. A single cluster that fails is marked as
-`central`. It may be the central unit of a higher one, provided that all clusters
-belong to it. That is not the case here, the cluster is simply heterogeneous, as
-we will see below. The result also depends on the p-values: without adjustment
-all three clusters pass.
+All three clusters pass. A single cluster that fails is marked as `central`. It
+may be the central unit of a higher one, provided that all clusters belong to it.
+Passing does not mean that a cluster is homogeneous, as we will see below.
 
 ## Read the table
 
@@ -173,13 +171,14 @@ knitr::kable(tab, row.names = FALSE, align = "llrrr")
 
 The third cluster is a heath with *Loiseleuria procumbens*, *Oreochloa disticha*
 and *Vaccinium* species, typical of acid soils. The second is a grassland with
-*Carex firma* on calcareous bedrock. The first cluster holds two thirds of all
-plots but does not have a single faithful species. It is a mixture of several
-vegetation types and a candidate for a further division.
+*Carex firma* on calcareous bedrock. The first cluster holds more than two thirds
+of all plots. Its faithful species are plants of alpine grasslands and snow beds,
+but none of them occurs in more than 60 percent of the plots. It is a mixture of
+several vegetation types and a candidate for a further division.
 
 Remember to check constancy along with fidelity. *Arctostaphylos alpinus* is
 faithful to the third cluster because it is missing elsewhere, but it occurs in
-only a quarter of the plots there.
+only a third of the plots there.
 
 Constancy classes from I to V, in steps of 20 percent, are available from
 `cs.class()`:
@@ -188,9 +187,60 @@ Constancy classes from I to V, in steps of 20 percent, are available from
 head(cs.class(faithful))
 ```
 
-More functions extract single components, for example `fm()` fidelity values,
-`ct()` numbers of occurrences and `fq()` total frequencies. See
-`help(package = "synoptic")` for all of them.
+### What the function names mean
+
+Many functions extract single components of the table. Their names are made of
+short acronyms joined by dots. The first part tells what is returned:
+
+| Name | Meaning | Returns |
+|:---------|:----------------|:--------------------------------------------------|
+| `tt` | taxon | taxon names |
+| `ll` | layer | layer of each species |
+| `fm` | fidelity measure | fidelity values |
+| `ft` | Fisher test | results of the test, always with a second part |
+| `cs` | constancy | percentage of plots, for each cluster |
+| `ct` | contingency | number of occurrences, for each cluster |
+| `fq` | frequency | number of occurrences in all plots |
+| `oc` | occurrence | is the species present in the cluster? |
+| `nc` | number of clusters | the number, with a second part values for each cluster |
+| `d`  | diagnostic | is the species faithful to at least one cluster? |
+| `dc` | diagnostic, cluster | the same for a single cluster, for `monoptic` objects |
+| `pr` | private | is the species private? For `monoptic` objects |
+| `sp` | species | kind of species, always with a second part |
+| `q0` to `q1` | quantile | quantiles of cover, for `monoptic` objects |
+
+The parts that follow tell which aspect of it, or in which form:
+
+| Part | Meaning | Example |
+|:---------|:----------------|:--------------------------------------------------|
+| `.n` | number | `nc.n()` plots per cluster, `ft.n()` number of significant clusters |
+| `.s` | symbols | `ft.s()` stars of the Fisher test |
+| `.t` | threshold | `ft.t()` is `p.max` met in at least one cluster? |
+| `.m` | maximum | `fm.m()` cluster with the highest fidelity |
+| `.c` | clusters | `ft.c()` clusters with a significant test |
+| `.o` | order | `ll.o()` layer as number, for sorting |
+| `.ps` | plot size | `nc.ps()` median plot size per cluster |
+| `.rn` | richness | `nc.rn()` mean number of species per plot |
+| `.ij` | index, row and column | `ft.s.ij()` cells with a significant test |
+| `.up` | move up | `fq.up()` sort by frequency, most frequent species first |
+
+Two acronyms from the first table are combined in two ways. `cs.ft()` and
+`fm.ft()` paste two values into one cell, whereas `fm.fq()` and `fm.ll.fq()` sort
+by several keys, the most important one first.
+
+There is one exception to remember. After `sp` the letters stand for the kind of
+species: `sp.c()` character species, `sp.d()` differential species and `sp.t()`
+differential species according to Tsiripidis et al. (2009), see
+[below](#species-shared-by-clusters).
+
+With this in mind names can be read from left to right, for example *Fisher
+test, symbols*:
+
+```{r}
+head(ft.s(faithful), 3)
+```
+
+See `help(package = "synoptic")` for all functions.
 
 ### Species shared by clusters
 
@@ -282,12 +332,14 @@ latex2(x.bh, file = file, paper = "a4paper", constancy = "class",
 Run `pdflatex` about three times until the column widths are settled. The
 result looks like this:
 
-<!-- latex-table.png is a static file, because building the vignette should not
-require LaTeX. To update it, typeset windsfeld.tex from the chunk above and run:
-pdftoppm -r 130 -png -singlefile windsfeld.pdf latex-table
-mogrify -gravity south -chop 0x350 -trim +repage -bordercolor white -border 10 +dither -colors 32 latex-table.png -->
+<!-- latex-table.png (HTML) and latex-table.pdf (PDF vignette) are static files.
+To update them, add \pagestyle{empty} to the preamble of windsfeld.tex from the
+chunk above, typeset it and run:
+pdfcrop --margins 5 windsfeld.pdf latex-table.pdf
+pdftoppm -r 130 -png -singlefile latex-table.pdf latex-table
+mogrify +dither -colors 32 latex-table.png -->
 
-```{r, echo = FALSE, out.width = "100%", fig.alt = "LaTeX table of 14 faithful species in three clusters, blocks of species are shaded in the second and third cluster, separately for herb and moss layer"}
+```{r, echo = FALSE, out.width = "100%", fig.alt = "LaTeX table of 21 faithful species in three clusters, blocks of species are shaded in the cluster they belong to, separately for herb and moss layer"}
 knitr::include_graphics("latex-table.png")
 ```
 
